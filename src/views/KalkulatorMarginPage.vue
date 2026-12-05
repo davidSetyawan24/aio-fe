@@ -18,7 +18,7 @@
                 </label>
 
                 <div class="km-seg" :class="{ r: mode === 'sell' }" role="tablist">
-                  <i class="pill" />
+                  <i class="km-ind" />
                   <button data-test="seg-pct" role="tab" :aria-selected="mode === 'pct'" :class="{ on: mode === 'pct' }" @click="mode = 'pct'">Mau untung %</button>
                   <button data-test="seg-sell" role="tab" :aria-selected="mode === 'sell'" :class="{ on: mode === 'sell' }" @click="mode = 'sell'">Udah tau harga jual</button>
                 </div>
@@ -27,16 +27,16 @@
                   <template v-if="mode === 'pct'">
                     <div class="use"><PhLightbulb :size="17" /><span>Cocok buat nentuin harga jual dari target untung, misal pas diminta penawaran.</span></div>
                     <div class="rows">
-                      <div class="row"><b>Margin</b><span><code>Jual = Modal ÷ (1 − %)</code><small>Untung dihitung dari harga jual. Pas buat penawaran ke klien / proyek.</small></span></div>
-                      <div class="row"><b>Markup</b><span><code>Jual = Modal × (1 + %)</code><small>Untung dihitung dari modal. Pas buat harga eceran / reseller.</small></span></div>
+                      <div class="km-row"><b>Margin</b><span><code>Jual = Modal ÷ (1 − %)</code><small>Untung dihitung dari harga jual. Pas buat penawaran ke klien / proyek.</small></span></div>
+                      <div class="km-row"><b>Markup</b><span><code>Jual = Modal × (1 + %)</code><small>Untung dihitung dari modal. Pas buat harga eceran / reseller.</small></span></div>
                     </div>
                   </template>
                   <template v-else>
                     <div class="use"><PhLightbulb :size="17" /><span>Cocok buat ngecek harga yang udah ada (harga minta klien, harga pasar, hasil nego) masih untung berapa.</span></div>
                     <div class="rows">
-                      <div class="row"><b>Untung</b><span><code>Jual − Modal</code></span></div>
-                      <div class="row"><b>Margin</b><span><code>Untung ÷ Jual × 100%</code></span></div>
-                      <div class="row"><b>Markup</b><span><code>Untung ÷ Modal × 100%</code></span></div>
+                      <div class="km-row"><b>Untung</b><span><code>Jual − Modal</code></span></div>
+                      <div class="km-row"><b>Margin</b><span><code>Untung ÷ Jual × 100%</code></span></div>
+                      <div class="km-row"><b>Markup</b><span><code>Untung ÷ Modal × 100%</code></span></div>
                     </div>
                   </template>
                 </div>
@@ -194,8 +194,8 @@ async function copy(amount) {
 .km-money input::placeholder { color: var(--muted); opacity: .45; }
 
 .km-seg { position: relative; display: grid; grid-template-columns: 1fr 1fr; padding: 4px; border-radius: 99px; background: var(--soft); margin: 18px 0 16px; }
-.km-seg .pill { position: absolute; top: 4px; bottom: 4px; left: 4px; width: calc(50% - 4px); border-radius: 99px; background: var(--card); box-shadow: 0 1px 3px rgba(0, 0, 0, .08); transition: transform .45s var(--spring); }
-.km-seg.r .pill { transform: translateX(100%); }
+.km-seg .km-ind { position: absolute; top: 4px; bottom: 4px; left: 4px; width: calc(50% - 4px); border-radius: 99px; background: var(--card); box-shadow: 0 1px 3px rgba(0, 0, 0, .08); transition: transform .45s var(--spring); }
+.km-seg.r .km-ind { transform: translateX(100%); }
 .km-seg button { position: relative; z-index: 1; height: 40px; border: 0; background: transparent; color: var(--muted); font: 700 13.5px var(--ion-font-family); cursor: pointer; }
 .km-seg button.on { color: var(--text); }
 
@@ -203,8 +203,8 @@ async function copy(amount) {
 .km-info .use { display: flex; gap: 8px; color: var(--text); font-weight: 700; }
 .km-info .use svg { flex-shrink: 0; margin-top: 2px; }
 .km-info .rows { display: grid; gap: 8px; margin-top: 12px; padding-top: 12px; box-shadow: inset 0 1px 0 var(--hair); }
-.km-info .row { display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: 8px; }
-.km-info .row b { color: var(--text); font-weight: 800; }
+.km-info .km-row { display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: 8px; }
+.km-info .km-row b { color: var(--text); font-weight: 800; }
 .km-info code { font-family: inherit; font-weight: 800; color: var(--text); font-variant-numeric: tabular-nums; }
 .km-info small { display: block; font-size: 12px; }
 
