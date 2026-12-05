@@ -125,6 +125,17 @@ describe('KalkulatorMarginPage', () => {
     expect(copyToClipboard).toHaveBeenCalledWith('Rp43.000')
   })
 
+  it('angka gede: panjang teksnya dioper ke CSS biar hurufnya ngecil, nggak kepotong', async () => {
+    const w = mk()
+    await type(w, 'modal', '300000')
+    await type(w, 'pct', '30')
+    const price = w.get('[data-test="card-margin"]').get('[data-test="price"]')
+    expect(price.text()).toBe('Rp428.571')
+    expect(price.attributes('style')).toContain('--len: 9')
+    const profit = w.get('[data-test="card-margin"]').get('[data-test="profit"]')
+    expect(profit.attributes('style')).toContain(`--len: ${profit.text().length}`)
+  })
+
   it('salin gagal → toast jujur', async () => {
     copyToClipboard.mockResolvedValue(false)
     const w = mk()

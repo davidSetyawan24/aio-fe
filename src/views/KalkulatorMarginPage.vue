@@ -75,10 +75,10 @@
                   <div class="why">{{ pctLabel(pct) }} dari harga jual</div>
                   <template v-if="quotes.margin">
                     <div class="k2">Harga jual</div>
-                    <div class="big" data-test="price">{{ rp(quotes.margin.price) }}</div>
+                    <div class="big" data-test="price" :style="fit(rp(quotes.margin.price))">{{ rp(quotes.margin.price) }}</div>
                     <div class="split">
-                      <div><span class="k">Modal</span><b>{{ rp(modal) }}</b></div>
-                      <div><span class="k">Untung</span><b class="good" data-test="profit">{{ rp(quotes.margin.profit) }}</b></div>
+                      <div><span class="k">Modal</span><b :style="fit(rp(modal))">{{ rp(modal) }}</b></div>
+                      <div><span class="k">Untung</span><b class="good" data-test="profit" :style="fit(rp(quotes.margin.profit))">{{ rp(quotes.margin.profit) }}</b></div>
                     </div>
                     <div class="round">
                       <div class="t" data-test="round">
@@ -95,10 +95,10 @@
                   <span class="tag">Markup {{ pctLabel(pct) }}</span>
                   <div class="why">{{ pctLabel(pct) }} dari modal</div>
                   <div class="k2">Harga jual</div>
-                  <div class="big" data-test="price">{{ rp(quotes.markup.price) }}</div>
+                  <div class="big" data-test="price" :style="fit(rp(quotes.markup.price))">{{ rp(quotes.markup.price) }}</div>
                   <div class="split">
-                    <div><span class="k">Modal</span><b>{{ rp(modal) }}</b></div>
-                    <div><span class="k">Untung</span><b class="good" data-test="profit">{{ rp(quotes.markup.profit) }}</b></div>
+                    <div><span class="k">Modal</span><b :style="fit(rp(modal))">{{ rp(modal) }}</b></div>
+                    <div><span class="k">Untung</span><b class="good" data-test="profit" :style="fit(rp(quotes.markup.profit))">{{ rp(quotes.markup.profit) }}</b></div>
                   </div>
                   <div class="round">
                     <div class="t" data-test="round">
@@ -114,10 +114,10 @@
                 <span class="tag">{{ check.loss ? 'Rugi' : 'Untung' }}</span>
                 <div class="why">jual {{ rp(sell) }} · modal {{ rp(modal) }}</div>
                 <div class="k2" data-test="result-label">{{ check.loss ? 'Rugi' : 'Untung' }}</div>
-                <div class="big" :class="{ neg: check.loss }" data-test="profit">{{ rp(Math.abs(check.profit)) }}</div>
+                <div class="big" :class="{ neg: check.loss }" data-test="profit" :style="fit(rp(Math.abs(check.profit)))">{{ rp(Math.abs(check.profit)) }}</div>
                 <div class="split">
-                  <div><span class="k">Margin · dari harga jual</span><b :class="check.loss ? 'bad' : 'good'" data-test="marginPct">{{ pctLabel(check.marginPct) }}</b></div>
-                  <div><span class="k">Markup · dari modal</span><b :class="check.loss ? 'bad' : 'good'" data-test="markupPct">{{ pctLabel(check.markupPct) }}</b></div>
+                  <div><span class="k">Margin · dari harga jual</span><b :class="check.loss ? 'bad' : 'good'" data-test="marginPct" :style="fit(pctLabel(check.marginPct))">{{ pctLabel(check.marginPct) }}</b></div>
+                  <div><span class="k">Markup · dari modal</span><b :class="check.loss ? 'bad' : 'good'" data-test="markupPct" :style="fit(pctLabel(check.markupPct))">{{ pctLabel(check.markupPct) }}</b></div>
                 </div>
               </div>
             </div>
@@ -172,6 +172,8 @@ function onPercent(e) {
   e.target.value = pctText.value
 }
 const blur = (e) => e.target.blur()
+// Panjang teks angka dioper ke CSS: huruf ngecil sendiri kalau angkanya kepanjangan buat lebar kartu (angka nggak bisa dipotong baris).
+const fit = (text) => ({ '--len': text.length })
 
 async function copy(amount) {
   const text = rp(amount)
@@ -217,7 +219,7 @@ async function copy(amount) {
 .km-empty { padding: 26px 18px; text-align: center; border-radius: 25px; background: var(--card); box-shadow: 0 0 0 1px var(--hair); font-size: 14.5px; font-weight: 700; }
 .km-empty span { display: block; margin-top: 4px; font-size: 12.5px; color: var(--muted); font-weight: 600; }
 
-.km-card { position: relative; overflow: hidden; padding: 20px; border-radius: 25px; background: var(--card); box-shadow: 0 0 0 1px var(--hair), var(--lift); }
+.km-card { position: relative; overflow: hidden; container-type: inline-size; padding: 20px; border-radius: 25px; background: var(--card); box-shadow: 0 0 0 1px var(--hair), var(--lift); }
 .km-card.ink { background: #141410; color: #F3F2EE; box-shadow: none; }
 .km-card.ink::before { content: ''; position: absolute; right: -60px; top: -80px; width: 240px; height: 240px; border-radius: 99px; background: radial-gradient(circle, rgba(200, 240, 74, .28), transparent 65%); }
 .km-card > * { position: relative; }
@@ -226,14 +228,14 @@ async function copy(amount) {
 .km-card .why { font-size: 12px; font-weight: 600; margin-top: 8px; color: var(--muted); }
 .km-card .k2 { font-size: 12.5px; font-weight: 600; margin-top: 14px; color: var(--muted); }
 .km-card.ink .why, .km-card.ink .k2, .km-card.ink .split .k { color: rgba(243, 242, 238, .6); }
-.km-card .big { font-size: 36px; font-weight: 800; letter-spacing: -0.045em; line-height: 1.05; font-variant-numeric: tabular-nums; margin-top: 2px; }
-.km-card.ink .big { font-size: 44px; color: var(--lime); }
+.km-card .big { font-size: min(36px, 100cqi / (var(--len, 8) * .58)); font-weight: 800; letter-spacing: -0.045em; line-height: 1.05; font-variant-numeric: tabular-nums; margin-top: 2px; }
+.km-card.ink .big { font-size: min(44px, 100cqi / (var(--len, 8) * .58)); color: var(--lime); }
 .km-card.ink .big.neg { color: #FF8A73; }
 .km-card .split { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 14px; }
-.km-card .split > div { padding: 12px 14px; border-radius: 16px; background: var(--soft); }
+.km-card .split > div { min-width: 0; container-type: inline-size; padding: 12px 14px; border-radius: 16px; background: var(--soft); }
 .km-card.ink .split > div { background: rgba(255, 255, 255, .06); }
 .km-card .split .k { font-size: 11.5px; font-weight: 600; color: var(--muted); }
-.km-card .split b { display: block; font-size: 19px; font-weight: 800; letter-spacing: -0.03em; margin-top: 2px; font-variant-numeric: tabular-nums; }
+.km-card .split b { display: block; font-size: min(19px, 100cqi / (var(--len, 8) * .6)); font-weight: 800; letter-spacing: -0.03em; margin-top: 2px; font-variant-numeric: tabular-nums; }
 .km-card .split b.good { color: var(--green); }
 .km-card .split b.bad { color: var(--red); }
 .km-card.ink .split b.good { color: #7FE0A5; }
@@ -256,5 +258,5 @@ async function copy(amount) {
 .wide .km-res { grid-template-columns: 1fr 1fr; gap: 20px; }
 .wide .km-empty, .wide .km-card.solo { grid-column: 1 / -1; }
 .wide .km-card { padding: 26px 28px; }
-.wide .km-card .big, .wide .km-card.ink .big { font-size: 60px; }
+.wide .km-card .big, .wide .km-card.ink .big { font-size: min(60px, 100cqi / (var(--len, 8) * .58)); }
 </style>
