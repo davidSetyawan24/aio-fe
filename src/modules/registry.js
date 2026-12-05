@@ -24,6 +24,8 @@ export const modules = [
   { key: 'invoice', label: 'Invoice', emoji: '📄', tint: '#DCEBFF', category: 'keuangan', status: 'ready' },
   // Split bill — foto struk, dibaca Mistral OCR, dibagi ke temen-temen.
   { key: 'split-bill', label: 'Split bill', emoji: '🍕', tint: '#FFE0E6', category: 'keuangan', status: 'ready' },
+  // 05/12: hitung harga jual dari target untung (margin & markup) atau untung dari harga jual — cuma di FE, nggak nyimpen apa-apa.
+  { key: 'kalkulator-margin', label: 'Kalkulator margin', emoji: '🧮', tint: '#FFF3B8', category: 'keuangan', status: 'ready' },
   // 15/11: tab "To-do" diganti "Agenda"; to-do nanti tinggal di dalem Agenda (bukan modul sendiri).
   { key: 'agenda', label: 'Agenda', emoji: '📅', tint: '#F3E1FF', category: 'produktivitas', status: 'ready', tab: 2, icon: PhCalendarBlank },
   { key: 'catatan', label: 'Catatan', emoji: '📝', tint: '#FFE0E6', category: 'produktivitas', status: 'soon' },
