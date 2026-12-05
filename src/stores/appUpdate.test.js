@@ -27,4 +27,23 @@ describe('appUpdate store', () => {
     expect(store.applying).toBe(true)
     expect(applier).toHaveBeenCalledTimes(1)
   })
+
+  it('reloadApp: ada versi baru nunggu → pindah ke versi baru, bukan muat ulang biasa', () => {
+    const applier = vi.fn()
+    const reload = vi.fn()
+    store.setApplier(applier)
+    store.markNeedRefresh()
+    store.reloadApp(reload)
+    expect(applier).toHaveBeenCalledTimes(1)
+    expect(reload).not.toHaveBeenCalled()
+  })
+
+  it('reloadApp: nggak ada versi baru → muat ulang biasa', () => {
+    const applier = vi.fn()
+    const reload = vi.fn()
+    store.setApplier(applier)
+    store.reloadApp(reload)
+    expect(reload).toHaveBeenCalledTimes(1)
+    expect(applier).not.toHaveBeenCalled()
+  })
 })

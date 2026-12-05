@@ -59,6 +59,9 @@
         </div>
         <p class="hint rise" style="--i: 5">Tap device buat ganti nama atau keluarin.</p>
 
+        <button class="pill ghost reload rise" style="--i: 6" data-test="reload" @click="appUpdate.reloadApp()">
+          Muat ulang app <span class="ic"><PhArrowClockwise :size="16" weight="bold" /></span>
+        </button>
         <button class="pill ghost logout rise" style="--i: 6" @click="confirmLogout">
           Keluar <span class="ic"><PhSignOut :size="16" weight="bold" /></span>
         </button>
@@ -81,7 +84,10 @@
                   <span class="fact">tema <b>{{ currentThemeLabel }}</b></span>
                 </div>
               </div>
-              <button class="out" data-test="pc-logout" @click="confirmLogout">Keluar <span class="ic"><PhSignOut :size="17" weight="bold" /></span></button>
+              <div class="acts">
+                <button class="out reload" data-test="pc-reload" @click="appUpdate.reloadApp()">Muat ulang <span class="ic"><PhArrowClockwise :size="17" weight="bold" /></span></button>
+                <button class="out" data-test="pc-logout" @click="confirmLogout">Keluar <span class="ic"><PhSignOut :size="17" weight="bold" /></span></button>
+              </div>
             </div>
           </div>
 
@@ -149,15 +155,17 @@
 import { computed, onBeforeUnmount, ref } from 'vue'
 import { actionSheetController, IonContent, IonPage, onIonViewWillEnter, useIonRouter } from '@ionic/vue'
 import { useRouter } from 'vue-router'
-import { PhCaretRight, PhCheck, PhDeviceMobile, PhMoon, PhSignOut, PhSun } from '@phosphor-icons/vue'
+import { PhArrowClockwise, PhCaretRight, PhCheck, PhDeviceMobile, PhMoon, PhSignOut, PhSun } from '@phosphor-icons/vue'
 import PageHeader from '@/components/PageHeader.vue'
 import { kindLook } from '@/lib/deviceKinds.js'
 import { activeLabel } from '@/lib/relativeTime.js'
+import { useAppUpdateStore } from '@/stores/appUpdate.js'
 import { useAuthStore } from '@/stores/auth.js'
 import { displayName, useDevicesStore } from '@/stores/devices.js'
 import { useThemeStore } from '@/stores/theme.js'
 
 const auth = useAuthStore()
+const appUpdate = useAppUpdateStore()
 const router = useRouter()
 const ionRouter = useIonRouter()
 const firstName = computed(() => auth.user?.name?.trim().split(/\s+/)[0] ?? 'Profil')
@@ -233,7 +241,9 @@ async function confirmLogout() {
 .radio { width: 26px; height: 26px; border-radius: 99px; flex-shrink: 0; display: grid; place-items: center; color: transparent;
   box-shadow: inset 0 0 0 2px rgba(138, 138, 130, 0.35); transition: background .35s var(--spring), box-shadow .35s var(--spring), transform .45s var(--spring); }
 .item.on .radio { background: var(--lime); color: var(--lime-ink); box-shadow: 0 6px 16px -6px rgba(200, 240, 74, 0.9); transform: scale(1.06); }
-.logout { margin-top: 26px; width: 100%; justify-content: space-between; height: 58px; padding: 8px 8px 8px 22px; font-size: 16px; }
+.reload.pill { margin-top: 26px; width: 100%; justify-content: space-between; height: 58px; padding: 8px 8px 8px 22px; font-size: 16px; }
+.reload.pill .ic { width: 42px; height: 42px; background: var(--card); color: var(--text); }
+.logout { margin-top: 10px; width: 100%; justify-content: space-between; height: 58px; padding: 8px 8px 8px 22px; font-size: 16px; }
 .logout .ic { width: 42px; height: 42px; background: rgba(240, 83, 61, 0.14); color: var(--red); }
 .hint { color: var(--muted); font-size: 12.5px; margin: 14px 4px 0; }
 
@@ -264,6 +274,8 @@ async function confirmLogout() {
 .out { position: relative; display: inline-flex; align-items: center; gap: 10px; height: 50px; padding: 6px 6px 6px 20px; border: 0; border-radius: 99px;
   background: rgba(243, 242, 238, .1); color: #F3F2EE; font: 600 15px var(--ion-font-family); cursor: pointer; transition: transform .3s var(--spring); }
 .out:active { transform: scale(.97); }
+.acts { position: relative; display: flex; flex-wrap: wrap; gap: 10px; }
+.out.reload .ic { background: rgba(243, 242, 238, .14); color: #F3F2EE; }
 .out .ic { width: 38px; height: 38px; border-radius: 99px; display: grid; place-items: center; background: rgba(240, 83, 61, .18); color: #FF8A73; }
 
 .themes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; padding: 12px; }

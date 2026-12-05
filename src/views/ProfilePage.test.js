@@ -2,6 +2,7 @@ import { mount } from '@vue/test-utils'
 import { createPinia, setActivePinia } from 'pinia'
 import { createMemoryHistory, createRouter } from 'vue-router'
 import { flushPromises } from '@vue/test-utils'
+import { useAppUpdateStore } from '@/stores/appUpdate.js'
 import { useAuthStore } from '@/stores/auth.js'
 import { setDevicesApi } from '@/stores/devices.js'
 import { useThemeStore } from '@/stores/theme.js'
@@ -97,6 +98,19 @@ describe('ProfilePage — lonceng', () => {
   })
 })
 
+describe('ProfilePage — Muat ulang app', () => {
+  it('HP: tombol Muat ulang app persis di atas Keluar, tap → muat ulang tanpa konfirmasi', async () => {
+    const { wrapper } = await mountProfile()
+    const btn = wrapper.get('[data-test="reload"]')
+    expect(btn.text()).toContain('Muat ulang app')
+    expect(btn.element.nextElementSibling.classList.contains('logout')).toBe(true)
+    const appUpdate = useAppUpdateStore()
+    const spy = vi.spyOn(appUpdate, 'reloadApp').mockImplementation(() => {})
+    await btn.trigger('click')
+    expect(spy).toHaveBeenCalledTimes(1)
+  })
+})
+
 describe('ProfilePage — PC (layar lebar)', () => {
   beforeEach(() => {
     window.matchMedia = vi.fn(() => ({ matches: true, addEventListener: vi.fn(), removeEventListener: vi.fn() }))
@@ -114,6 +128,16 @@ describe('ProfilePage — PC (layar lebar)', () => {
     expect(card.text()).toContain('2 device lagi login')
     expect(card.text()).toContain('tema Ikut sistem')
     expect(card.find('[data-test="pc-logout"]').exists()).toBe(true)
+  })
+
+  it('kartu akun punya tombol Muat ulang di kiri Keluar', async () => {
+    const { wrapper } = await mountProfile()
+    const btn = wrapper.get('[data-test="pc-account"]').get('[data-test="pc-reload"]')
+    expect(btn.text()).toContain('Muat ulang')
+    expect(btn.element.nextElementSibling.getAttribute('data-test')).toBe('pc-logout')
+    const spy = vi.spyOn(useAppUpdateStore(), 'reloadApp').mockImplementation(() => {})
+    await btn.trigger('click')
+    expect(spy).toHaveBeenCalledTimes(1)
   })
 
   it('picks the theme from three preview tiles', async () => {

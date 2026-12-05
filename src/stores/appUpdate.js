@@ -30,5 +30,10 @@ export const useAppUpdateStore = defineStore('appUpdate', {
       this.applying = true
       applier()
     },
+    /** Tombol "Muat ulang app" di Profil: kalau versi baru lagi nunggu, sekalian pindah ke situ; selain itu muat ulang biasa. */
+    reloadApp(reload = () => window.location.reload()) {
+      if (this.needRefresh) this.apply()
+      else reload()
+    },
   },
 })
