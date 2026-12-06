@@ -242,7 +242,7 @@ async function copy(amount) {
 .km-card.ink .split b.bad { color: #FF8A73; }
 .km-card .round { display: flex; align-items: center; gap: 10px; margin-top: 12px; padding: 10px 6px 0 2px; box-shadow: inset 0 1px 0 rgba(128, 128, 128, .18); font-size: 13px; font-weight: 600; font-variant-numeric: tabular-nums; }
 .km-card .round .t { flex: 1; min-width: 0; }
-.km-card .round .t b { font-weight: 800; }
+.km-card .round .t b { font-weight: 800; white-space: nowrap; }
 .km-card .round .t span { color: var(--muted); }
 .km-card.ink .round .t span { color: rgba(243, 242, 238, .6); }
 .km-card .copy { flex-shrink: 0; display: inline-flex; align-items: center; gap: 6px; height: 36px; padding: 0 13px; border: 0; border-radius: 99px; background: var(--ink); color: var(--on-ink); font: 700 13px var(--ion-font-family); cursor: pointer; transition: transform .2s var(--spring); }
@@ -255,7 +255,8 @@ async function copy(amount) {
 /* PC: isian kiri, hasil kanan (kartu margin & markup sebelahan), tanpa max-width. */
 .wide { padding-bottom: 64px; }
 .wide .km-grid { display: grid; grid-template-columns: minmax(360px, 1fr) minmax(0, 2fr); gap: 0 28px; align-items: start; }
-.wide .km-res { grid-template-columns: 1fr 1fr; gap: 20px; }
+/* Margin & Markup sebelahan cuma kalau tiap kartu dapet ≥ 320px; kolom hasil sempit (iPad landscape, PC 1100) → numpuk. */
+.wide .km-res { grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: 20px; }
 .wide .km-empty, .wide .km-card.solo { grid-column: 1 / -1; }
 .wide .km-card { padding: 26px 28px; }
 .wide .km-card .big, .wide .km-card.ink .big { font-size: min(60px, 100cqi / (var(--len, 8) * .58)); }
