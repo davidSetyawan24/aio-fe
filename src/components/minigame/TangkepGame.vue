@@ -39,6 +39,7 @@ let ctx = null
 let raf = 0
 let last = 0
 let doneTimer = 0
+let pending = null
 let ro = null
 let dirty = true
 let colors = { text: '#141410', muted: '#8A8A80', ink: '#141410', lime: '#C8F04A', amber: '#F5A524' }
@@ -84,6 +85,7 @@ function measure() {
 function restart() {
   clearTimeout(doneTimer)
   doneTimer = 0
+  pending = null
   result.value = null
   paused.value = false
   started.value = false
@@ -130,13 +132,13 @@ function tap(x, y) {
   buzz(10)
 }
 
-function finish() {
-  if (!alive) return
+// rekor disimpen pas game kelar; kartu hasil baru nongol abis jeda
+function settle() {
   const sc = score.value
   const sub = submitScore(loadData(), 'tangkep', sc)
   if (sub.isRecord) saveData(sub.data)
   best.value = sub.best
-  result.value = {
+  pending = {
     emoji: '⏱️',
     title: 'Waktunya abis!',
     value: sc,
@@ -144,6 +146,12 @@ function finish() {
     isRecord: sub.isRecord,
     recordText: !sub.isRecord && sub.best ? `Rekor ${sub.best}` : '',
   }
+}
+
+function finish() {
+  if (!alive || !pending) return
+  result.value = pending
+  pending = null
 }
 
 // dt = animasi (di-clamp 50 ms), play = waktu main beneran (di-clamp 250 ms)
@@ -165,6 +173,7 @@ function step(dt, play) {
     over = true
     targets = []
     combo.value = 0
+    settle()
     doneTimer = setTimeout(finish, 400)
     return
   }

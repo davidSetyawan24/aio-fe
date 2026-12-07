@@ -143,6 +143,20 @@ describe('TangkepGame', () => {
     expect(tp(w, 'mg-stat-1').text()).toContain('1')
   })
 
+  it('saves the record the moment time is up, before the card shows', async () => {
+    const w = mountGame()
+    await tap(w, ...CENTER)
+    frame(16)
+    await tap(w, ...CENTER)
+    await advance(w, 61)
+    expect(tp(w, 'mg-result').exists()).toBe(false)
+    expect(stored().best.tangkep).toBe(1)
+    vi.advanceTimersByTime(400)
+    await w.vm.$nextTick()
+    expect(tp(w, 'mg-record').text()).toContain('Rekor baru')
+    expect(saveSpy.mock.calls.filter((c) => c[0] === STORAGE_KEY).length).toBe(1)
+  })
+
   it('no record chip when score is 0; keeps old record text', async () => {
     localStorage.setItem(STORAGE_KEY, JSON.stringify({ v: 1, best: { tumpuk: 0, tangkep: 4, cocokin: 0, gabung: 0 }, pecahinTotal: 0, gabung: null }))
     const w = mountGame()
@@ -223,7 +237,7 @@ describe('TangkepGame', () => {
     expect(tp(w, 'tk-hint').exists()).toBe(true)
   })
 
-  it('unmount before the result card leaves no result, no save, no frames', async () => {
+  it('unmount before the result card leaves no result, saves the record once, no frames', async () => {
     const w = mountGame()
     await tap(w, ...CENTER)
     frame(16)
@@ -233,7 +247,8 @@ describe('TangkepGame', () => {
     wrappers = []
     vi.advanceTimersByTime(2000)
     expect(document.querySelector('[data-test="mg-result"]')).toBeNull()
-    expect(saveSpy.mock.calls.filter((c) => c[0] === STORAGE_KEY).length).toBe(0)
+    expect(saveSpy.mock.calls.filter((c) => c[0] === STORAGE_KEY).length).toBe(1)
+    expect(stored().best.tangkep).toBe(1)
     expect(rafCbs.length).toBe(0)
     expect(vi.getTimerCount()).toBe(0)
   })
