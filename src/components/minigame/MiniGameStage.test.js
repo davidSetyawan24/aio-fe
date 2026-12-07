@@ -1,4 +1,5 @@
 import { mount } from '@vue/test-utils'
+import { nextTick } from 'vue'
 import { afterEach, describe, expect, it } from 'vitest'
 import MiniGameStage from './MiniGameStage.vue'
 
@@ -124,5 +125,21 @@ describe('MiniGameStage', () => {
     setHidden(true)
     expect(w.emitted('exit')).toBeUndefined()
     expect(w.emitted('background')).toBeUndefined()
+  })
+
+  it('result card is a labelled modal dialog', () => {
+    const r = t(stage({ result }), 'mg-result')
+    expect(r.attributes('role')).toBe('dialog')
+    expect(r.attributes('aria-modal')).toBe('true')
+    const h2 = r.find('h2')
+    expect(h2.attributes('id')).toBeTruthy()
+    expect(r.attributes('aria-labelledby')).toBe(h2.attributes('id'))
+  })
+
+  it('moves focus to Main lagi when result appears', async () => {
+    const w = stage({ result: null })
+    await w.setProps({ result })
+    await nextTick()
+    expect(document.activeElement).toBe(t(w, 'mg-again').element)
   })
 })

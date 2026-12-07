@@ -1,7 +1,7 @@
 <script setup>
-import { onBeforeUnmount, onMounted, ref } from 'vue'
+import { nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 
-defineProps({
+const props = defineProps({
   game: { type: Object, required: true },
   stats: { type: Array, default: () => [] },
   result: { type: Object, default: null },
@@ -10,6 +10,16 @@ defineProps({
 const emit = defineEmits(['exit', 'again', 'resume', 'background', 'foreground'])
 
 const arena = ref(null)
+const againBtn = ref(null)
+const uid = Math.random().toString(36).slice(2, 8)
+const titleId = `mg-over-title-${uid}`
+
+// kartu hasil: fokus langsung ke "Main lagi" biar bisa dipake keyboard
+watch(() => props.result, async (r) => {
+  if (!r) return
+  await nextTick()
+  againBtn.value?.focus({ preventScroll: true })
+})
 defineExpose({ arena })
 
 function onKey(e) {
@@ -60,15 +70,15 @@ onBeforeUnmount(() => {
         <div class="mg-pause-box"><b>Lagi jeda</b><span>Tap buat lanjut</span></div>
       </div>
 
-      <div v-if="result" class="mg-over" data-test="mg-result">
+      <div v-if="result" class="mg-over" role="dialog" aria-modal="true" :aria-labelledby="titleId" data-test="mg-result">
         <div class="mg-shell"><div class="mg-core">
           <div class="mg-bigem">{{ result.emoji }}</div>
-          <h2>{{ result.title }}</h2>
+          <h2 :id="titleId">{{ result.title }}</h2>
           <div class="mg-num">{{ result.value }}</div>
           <div class="mg-sub">{{ result.sub }}</div>
           <span v-if="result.isRecord || result.recordText" class="mg-chip" data-test="mg-record">{{ result.isRecord ? 'Rekor baru 🎉' : result.recordText }}</span>
           <div class="mg-btns">
-            <button type="button" class="mg-pill" data-test="mg-again" @click="emit('again')">Main lagi <span class="mg-ic">↻</span></button>
+            <button ref="againBtn" type="button" class="mg-pill" data-test="mg-again" @click="emit('again')">Main lagi <span class="mg-ic">↻</span></button>
             <button type="button" class="mg-pill mg-ghost" data-test="mg-menu" @click="emit('exit')">Balik ke Mini game</button>
           </div>
         </div></div>
