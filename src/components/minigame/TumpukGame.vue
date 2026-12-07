@@ -37,6 +37,7 @@ let raf = 0
 let last = 0
 let doneTimer = 0
 let ro = null
+let dirty = true
 let colors = { text: '#141410', soft: '#ECEBE6', ink: '#141410', lime: '#C8F04A' }
 
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v))
@@ -70,6 +71,7 @@ function measure() {
   c.height = Math.round(h * d)
   ctx = ctx || c.getContext('2d')
   ctx?.setTransform(d, 0, 0, d, 0, 0)
+  dirty = true
   H = h
   BH = Math.round(clamp(h / 20, 22, 36))
   if (!tower) {
@@ -92,6 +94,7 @@ function restart() {
   falls = []
   cam = 0
   flash = 0
+  dirty = true
   score.value = 0
   best.value = loadData().best.tumpuk || 0
   tower = null
@@ -144,8 +147,12 @@ function step(dt) {
   falls = falls.filter((f) => f.dy < H + 200)
   const len = tower ? tower.stack.length : 1
   const target = Math.max(0, (len + 1) * BH - H * 0.55)
-  cam += (target - cam) * Math.min(1, dt * 6)
+  const camMoved = Math.abs(target - cam) > 0.01
+  cam = camMoved ? cam + (target - cam) * Math.min(1, dt * 6) : target
+  const flashed = flash > 0
   flash = Math.max(0, flash - dt * 1.2)
+  // cuma gambar ulang kalau ada yang gerak (hemat GPU pas jeda / kartu hasil)
+  if (tower?.cur || falls.length || camMoved || flashed) dirty = true
 }
 
 function rr(x, y, w, h, r) {
@@ -155,7 +162,8 @@ function rr(x, y, w, h, r) {
 }
 
 function draw() {
-  if (!ctx || !tower) return
+  if (!ctx || !tower || !dirty) return
+  dirty = false
   const baseY = H - 46 + cam
   const yOf = (i) => baseY - (i + 1) * BH
   ctx.clearRect(0, 0, W, H)
@@ -229,7 +237,9 @@ function onPointerDown(e) {
 
 watch(() => theme.resolved, async () => {
   await nextTick()
-  if (alive) readColors()
+  if (!alive) return
+  readColors()
+  dirty = true
 })
 
 onMounted(() => {
@@ -276,6 +286,6 @@ onBeforeUnmount(() => {
   background: var(--ink); color: var(--on-ink); font-size: 12.5px; font-weight: 700; white-space: nowrap; pointer-events: none;
   animation: mg-tp-bob 1.6s ease-in-out infinite;
 }
-@keyframes mg-tp-bob { 50% { transform: translateX(-50%) translateY(-4px); } }
+@keyframes mg-tp-bob { 50% { transform: translateX(-50%) translateY(4px); } }
 @media (prefers-reduced-motion: reduce) { .mg-tp-hint { animation: none; } }
 </style>

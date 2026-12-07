@@ -4,7 +4,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import TumpukGame from './TumpukGame.vue'
 import { STORAGE_KEY } from '@/lib/miniGame.js'
 
-const ctxStub = new Proxy({}, { get: (t, k) => (k in t ? t[k] : () => {}), set: (t, k, v) => { t[k] = v; return true } })
+const fillRect = vi.fn()
+const ctxStub = new Proxy({ fillRect }, { get: (t, k) => (k in t ? t[k] : () => {}), set: (t, k, v) => { t[k] = v; return true } })
 let rafCbs = []
 let wrappers = []
 let saveSpy
@@ -36,6 +37,7 @@ beforeEach(() => {
   vi.stubGlobal('cancelAnimationFrame', () => { rafCbs = [] })
   HTMLCanvasElement.prototype.getContext = () => ctxStub
   HTMLCanvasElement.prototype.getBoundingClientRect = () => ({ width: 300, height: 500, left: 0, top: 0, right: 300, bottom: 500 })
+  fillRect.mockClear()
   saveSpy = vi.spyOn(Storage.prototype, 'setItem')
 })
 afterEach(() => {
@@ -117,14 +119,16 @@ describe('TumpukGame', () => {
   it('taps and keys are ignored during the 900 ms before the result card', async () => {
     const w = mountGame()
     let guard = 0
+    let crashed = false
     // paksa miss: pindahin balok jauh dari tumpukan lewat frame, jatuhin sampai skor berhenti nambah
     while (guard++ < 80) {
       for (let k = 0; k < 4; k++) frame(50)
       const before = tp(w, 'mg-stat-0').text()
       key('Space')
       await w.vm.$nextTick()
-      if (tp(w, 'mg-stat-0').text() === before) break
+      if (tp(w, 'mg-stat-0').text() === before) { crashed = true; break }
     }
+    expect(crashed).toBe(true)
     const score = tp(w, 'mg-stat-0').text()
     key('Space')
     await tp(w, 'tp-canvas').trigger('pointerdown')
@@ -135,13 +139,15 @@ describe('TumpukGame', () => {
   it('unmount before 900 ms leaves no result and no extra save', async () => {
     const w = mountGame()
     let guard = 0
+    let crashed = false
     while (guard++ < 80) {
       for (let k = 0; k < 4; k++) frame(50)
       const before = tp(w, 'mg-stat-0').text()
       key('Space')
       await w.vm.$nextTick()
-      if (tp(w, 'mg-stat-0').text() === before) break
+      if (tp(w, 'mg-stat-0').text() === before) { crashed = true; break }
     }
+    expect(crashed).toBe(true)
     w.unmount()
     wrappers = []
     vi.advanceTimersByTime(2000)
@@ -171,6 +177,28 @@ describe('TumpukGame', () => {
     await w.vm.$nextTick()
     expect(tp(w, 'mg-pause').exists()).toBe(false)
     expect(tp(w, 'mg-stat-0').text()).toContain('0')
+    Object.defineProperty(document, 'hidden', { configurable: true, get: () => false })
+  })
+
+  it('does not redraw while paused, redraws once on resize', async () => {
+    let roCb = null
+    vi.stubGlobal('ResizeObserver', class { constructor(cb) { roCb = cb } observe() {} disconnect() {} })
+    const w = mountGame()
+    frame(16)
+    Object.defineProperty(document, 'hidden', { configurable: true, get: () => true })
+    document.dispatchEvent(new Event('visibilitychange'))
+    await w.vm.$nextTick()
+    frame(16)
+    frame(16)
+    fillRect.mockClear()
+    for (let k = 0; k < 5; k++) frame(16)
+    expect(fillRect).not.toHaveBeenCalled()
+    HTMLCanvasElement.prototype.getBoundingClientRect = () => ({ width: 400, height: 500, left: 0, top: 0, right: 400, bottom: 500 })
+    roCb()
+    frame(16)
+    expect(fillRect).toHaveBeenCalledTimes(1)
+    frame(16)
+    expect(fillRect).toHaveBeenCalledTimes(1)
     Object.defineProperty(document, 'hidden', { configurable: true, get: () => false })
   })
 
