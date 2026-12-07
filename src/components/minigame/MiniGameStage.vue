@@ -6,6 +6,8 @@ const props = defineProps({
   stats: { type: Array, default: () => [] },
   result: { type: Object, default: null },
   paused: { type: Boolean, default: false },
+  // true = game yang nanganin Esc sendiri (mis. nutup dialog), Stage jangan keluar
+  escBlocked: { type: Boolean, default: false },
 })
 const emit = defineEmits(['exit', 'again', 'resume', 'background', 'foreground'])
 
@@ -38,7 +40,7 @@ function onMenu() {
 }
 
 function onKey(e) {
-  if (e.key === 'Escape') emit('exit')
+  if (e.key === 'Escape' && !e.repeat && !props.escBlocked) emit('exit')
 }
 function onVisibility() {
   emit(document.hidden ? 'background' : 'foreground')

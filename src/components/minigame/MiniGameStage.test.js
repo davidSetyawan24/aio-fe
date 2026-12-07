@@ -109,6 +109,17 @@ describe('MiniGameStage', () => {
     expect(w.emitted('exit')).toHaveLength(2)
   })
 
+  it('ignores held-down Escape and Escape while escBlocked', async () => {
+    const w = stage({ escBlocked: true })
+    window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }))
+    expect(w.emitted('exit')).toBeUndefined()
+    await w.setProps({ escBlocked: false })
+    window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', repeat: true }))
+    expect(w.emitted('exit')).toBeUndefined()
+    window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }))
+    expect(w.emitted('exit')).toHaveLength(1)
+  })
+
   it('emits background and foreground on visibility change', () => {
     const w = stage()
     setHidden(true)
