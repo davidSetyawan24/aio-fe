@@ -64,7 +64,7 @@ export function saveData(data, storage = globalThis.localStorage) {
 export function submitScore(data, key, score) {
   const old = data.best[key] || 0
   const better = key === 'cocokin' ? old === 0 || score < old : score > old
-  const isRecord = score > 0 && better
+  const isRecord = Number.isInteger(score) && score > 0 && better
   const best = isRecord ? score : old
   return { data: { ...data, best: { ...data.best, [key]: best } }, isRecord, best }
 }

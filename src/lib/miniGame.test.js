@@ -22,6 +22,15 @@ describe('miniGame', () => {
     expect(d.gabung).toBeNull()
   })
 
+  it('skor pecahan nggak dianggep rekor', () => {
+    for (const k of ['cocokin', 'tumpuk']) {
+      const r = submitScore(emptyData(), k, 42.5)
+      expect(r.isRecord).toBe(false)
+      expect(r.best).toBe(0)
+      expect(r.data.best[k]).toBe(0)
+    }
+  })
+
   it('submitScore biasa', () => {
     const d0 = Object.freeze(emptyData())
     const r1 = submitScore(d0, 'tumpuk', 7)
