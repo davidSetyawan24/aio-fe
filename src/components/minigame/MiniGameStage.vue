@@ -18,7 +18,11 @@ function onKey(e) {
 function onVisibility() {
   emit(document.hidden ? 'background' : 'foreground')
 }
-// jeda: tap lapisan nggak boleh nembus ke arena
+// jeda: pointerdown ditelan, lanjut baru pas click biar lapisan tetep ada sepanjang gesture (nggak bocor ke game)
+function onPauseDown(e) {
+  e.stopPropagation()
+  e.preventDefault()
+}
 function onResume(e) {
   e.stopPropagation()
   emit('resume')
@@ -52,7 +56,7 @@ onBeforeUnmount(() => {
       </div>
       <div ref="arena" class="mg-arena" data-test="mg-arena"><slot /></div>
 
-      <div v-if="paused" class="mg-pause" data-test="mg-pause" @pointerdown="onResume">
+      <div v-if="paused" class="mg-pause" data-test="mg-pause" @pointerdown="onPauseDown" @click="onResume">
         <div class="mg-pause-box"><b>Lagi jeda</b><span>Tap buat lanjut</span></div>
       </div>
 
@@ -77,7 +81,7 @@ onBeforeUnmount(() => {
 .mg-stage {
   --spring: cubic-bezier(.32, .72, 0, 1);
   position: fixed; inset: 0; z-index: 20000; display: flex; flex-direction: column; background: var(--app-bg);
-  padding: calc(env(safe-area-inset-top) + 8px) 14px calc(env(safe-area-inset-bottom) + 12px);
+  padding: calc(env(safe-area-inset-top) + 8px) max(14px, env(safe-area-inset-right)) calc(env(safe-area-inset-bottom) + 12px) max(14px, env(safe-area-inset-left));
   font-family: inherit; color: var(--text); -webkit-tap-highlight-color: transparent;
   animation: mg-in .35s var(--spring) both;
 }
@@ -94,6 +98,7 @@ onBeforeUnmount(() => {
 .mg-stat b { display: block; font-size: 17px; font-weight: 800; font-variant-numeric: tabular-nums; line-height: 1.15; }
 .mg-stat.mg-hot { background: var(--ink); }
 .mg-stat.mg-hot b { color: var(--lime); }
+:root.theme-dark .mg-stat.mg-hot { background: #141410; box-shadow: 0 0 0 1px var(--hair); }
 .mg-arena {
   position: relative; flex: 1; min-height: 0; width: 100%; max-width: 760px; margin: 0 auto; box-sizing: border-box;
   border-radius: 26px; background: var(--card); box-shadow: 0 0 0 1px var(--hair), var(--lift); overflow: hidden;

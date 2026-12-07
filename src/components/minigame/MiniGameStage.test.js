@@ -83,16 +83,18 @@ describe('MiniGameStage', () => {
     expect(w.emitted('exit')).toHaveLength(1)
   })
 
-  it('shows pause layer and resumes on pointerdown without reaching arena', async () => {
+  it('shows pause layer; resumes only on click, pointerdown is swallowed', async () => {
     const w = stage({ paused: true })
     const p = t(w, 'mg-pause')
     expect(p.text()).toContain('Lagi jeda')
     expect(p.text()).toContain('Tap buat lanjut')
-    let reached = false
-    t(w, 'mg-arena').element.addEventListener('pointerdown', () => { reached = true })
+    let bubbled = false
+    document.body.addEventListener('pointerdown', () => { bubbled = true }, { once: true })
     await p.trigger('pointerdown')
+    expect(bubbled).toBe(false)
+    expect(w.emitted('resume')).toBeUndefined()
+    await p.trigger('click')
     expect(w.emitted('resume')).toHaveLength(1)
-    expect(reached).toBe(false)
   })
 
   it('has no pause layer when not paused', () => {
