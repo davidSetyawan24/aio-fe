@@ -118,6 +118,18 @@ describe('WifiForm', () => {
     expect(w.emitted('saved')).toBeFalsy()
   })
 
+  it('still finishes when the toast fails after a successful save', async () => {
+    toastCreate.mockResolvedValue({ present: vi.fn(async () => { throw new Error('toast rusak') }) })
+    const w = mountForm()
+    type(w, 'label', 'Rumah')
+    type(w, 'ssid', 'x')
+    type(w, 'password', 'rahasia123')
+    await save(w)
+    expect(api.post).toHaveBeenCalledTimes(1)
+    expect(w.emitted('saved')).toHaveLength(1)
+    expect(w.find('[data-test="err-password"]').exists()).toBe(false)
+  })
+
   it('toasts an error that has no field', async () => {
     const w = mountForm(null, { post: vi.fn(async () => { throw new ApiError('Maksimal 20 WiFi.', 422) }) })
     type(w, 'label', 'Rumah')

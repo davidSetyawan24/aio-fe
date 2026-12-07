@@ -170,18 +170,21 @@ async function save() {
   const body = { label: model.label.trim(), ssid: model.ssid.trim(), security: model.security }
   if (hasPassword.value && model.password !== '') body.password = model.password
   busy.value = true
+  let message
   try {
-    const { message } = isEdit ? await store.update(original.id, body) : await store.create(body)
-    await toast(message)
-    emit('saved', message)
+    ;({ message } = isEdit ? await store.update(original.id, body) : await store.create(body))
   } catch (err) {
     const fields = fieldMessages(err)
     if (Object.keys(fields).length) showErrors(fields)
-    else await toast(apiErrorMessage(err))
+    else await toast(apiErrorMessage(err)).catch(() => {})
     doShake()
+    return
   } finally {
     busy.value = false
   }
+  // Udah kesimpen di server: selesai apa pun nasib toast-nya. Emit dulu (induk bisa nyopot form ini).
+  emit('saved', message)
+  await toast(message).catch(() => {})
 }
 </script>
 
