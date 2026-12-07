@@ -33,6 +33,13 @@ describe('WifiShowBoard', () => {
     expect(t).toContain('Arahin kamera HP ke QR ini')
     expect(w.find('svg').exists()).toBe(true)
   })
+  it('password dengan spasi ditampilin apa adanya', () => {
+    const pw = ' rumah  kita '
+    const w = show({ ...item, password: pw })
+    const el = w.find('[data-test="password"]')
+    expect(el.element.textContent).toBe(pw)
+    expect(el.classes()).toContain('wfs-mono')
+  })
   it('nopass', () => {
     const w = show({ ...item, security: 'nopass', password: null })
     expect(w.text()).toContain('Tanpa password')

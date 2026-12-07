@@ -3,6 +3,7 @@ import { ApiError } from '@/lib/api.js'
 import { setAuthApi, useAuthStore } from './auth.js'
 import { usePushStore } from './push.js'
 import { usePersonalStore } from './personal.js'
+import { useWifiStore } from './wifi.js'
 
 const david = { id: 1, username: 'david', name: 'David Setyawan' }
 
@@ -182,4 +183,13 @@ describe('changePassword', () => {
     await Promise.all([first, second])
     expect(api.post).toHaveBeenCalledTimes(1)
   })
+})
+
+it('sesi habis / logout (markGuest) → daftar WiFi (password terdekripsi) dikosongin', () => {
+  const wifi = useWifiStore()
+  wifi.items = [{ id: 1, label: 'Rumah', ssid: 'R', security: 'wpa', password: 'rahasia123', broken: false }]
+  wifi.loaded = true
+  useAuthStore().markGuest()
+  expect(wifi.items).toEqual([])
+  expect(wifi.loaded).toBe(false)
 })

@@ -56,11 +56,11 @@
 
       <!-- Ke dalem ion-app (bukan body): popup Ionic (konfirmasi Hapus) dipasang di situ. -->
       <Teleport to="ion-app">
-        <div v-if="wide" class="wifi-scrim" :class="{ show: panelOpen }" @click="closePanel" />
+        <div v-if="wide" class="wifi-scrim" :class="{ show: panelOpen }" data-test="scrim" @click="closePanel()" />
         <aside v-if="wide" class="wifi-panel" :class="{ show: panelOpen }" data-test="panel" role="dialog" aria-modal="true" :aria-hidden="String(!panelOpen)">
           <div class="panel-head">
             <span class="eyebrow"><span class="dot" />WiFi</span>
-            <button class="x" type="button" aria-label="Tutup" @click="closePanel"><PhX :size="18" weight="bold" /></button>
+            <button class="x" type="button" aria-label="Tutup" data-test="panel-x" @click="closePanel()"><PhX :size="18" weight="bold" /></button>
           </div>
           <h2 class="panel-h1">
             <template v-if="panelWifi"><b>{{ panelWifi.label }}</b>.<br /><span>Ubah WiFi</span></template>
@@ -127,12 +127,10 @@ async function confirmDelete(w) {
 
 /* ---- PC / iPad landscape: form di panel kanan (isi sama persis kayak halaman form HP) ---- */
 const panelOpen = ref(false)
-const panelId = ref(null)
 const panelKey = ref(0)
 const panelForm = ref(null)
 const panelWifi = ref(null)
 function openPanel(id) {
-  panelId.value = id
   panelWifi.value = id ? wifi.byId(id) ?? null : null
   panelKey.value += 1
   panelOpen.value = true

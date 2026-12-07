@@ -2,6 +2,7 @@ import { defineStore } from 'pinia'
 import { api as defaultApi } from '@/lib/api.js'
 import { usePushStore } from './push.js'
 import { usePersonalStore } from './personal.js'
+import { useWifiStore } from './wifi.js'
 
 let authApi = defaultApi
 
@@ -94,6 +95,8 @@ export const useAuthStore = defineStore('auth', {
       usePushStore().state = 'loading'
       // Isi Data Pribadi nggak boleh nyangkut di memori: abis login lagi wajib PIN (status dicek ulang ke server).
       usePersonalStore().signOut()
+      // Password WiFi (udah didekripsi) juga nggak boleh nyangkut di memori.
+      useWifiStore().$reset()
     },
   },
 })

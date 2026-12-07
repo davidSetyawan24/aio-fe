@@ -124,6 +124,23 @@ describe('WifiPage', () => {
     expect(api.del).not.toHaveBeenCalled()
   })
 
+  it('while saving, the scrim and the X do not close the panel', async () => {
+    window.matchMedia = vi.fn(() => ({ matches: true, addEventListener: vi.fn(), removeEventListener: vi.fn() }))
+    const w = await mountPage([rumah], { post: vi.fn(() => new Promise(() => {})) })
+    await w.find('[data-test="pc-add"]').trigger('click')
+    await flushPromises()
+    for (const [test, value] of [['label', 'Kantor'], ['ssid', 'Kantor'], ['password', 'rahasia123']]) {
+      const el = w.find(`[data-test="panel"] [data-test="${test}"]`).element
+      el.value = value
+      el.dispatchEvent(new Event('ionInput'))
+    }
+    await w.find('[data-test="panel"] form').trigger('submit')
+    await flushPromises()
+    await w.find('[data-test="scrim"]').trigger('click')
+    await w.find('[data-test="panel-x"]').trigger('click')
+    expect(w.find('[data-test="panel"]').classes()).toContain('show')
+  })
+
   it('on wide screens Ubah opens the side panel instead of a route', async () => {
     window.matchMedia = vi.fn(() => ({ matches: true, addEventListener: vi.fn(), removeEventListener: vi.fn() }))
     const w = await mountPage()

@@ -79,13 +79,26 @@ onBeforeUnmount(() => {
 .wfs-row { padding: 12px 16px; border-radius: 16px; background: var(--soft); min-width: 0; }
 .wfs-k { font-size: 12px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: .05em; }
 .wfs-v { margin-top: 2px; font-size: 20px; font-weight: 700; word-break: break-all; }
-.wfs-mono { font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace; font-size: 19px; }
+.wfs-mono { white-space: pre-wrap; font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace; font-size: 19px; }
 .wfs-none { color: var(--muted); }
 @media (orientation: landscape) and (min-width: 600px) {
   .wfs-wrap { flex-direction: row; justify-content: center; gap: 36px; }
   .wfs-qrcol { width: auto; }
   .wfs-qr { width: min(46vw, 72dvh, 480px); }
   .wfs-info { width: min(40vw, 420px); }
+}
+/* HP pendek (mis. 375x667): QR & jarak dirapetin dikit biar password 63 karakter tetep kelihatan tanpa scroll. */
+@media (max-height: 700px) and (orientation: portrait) {
+  .wfs-board { padding-top: calc(env(safe-area-inset-top) + 10px); padding-bottom: calc(env(safe-area-inset-bottom) + 12px); }
+  .wfs-wrap { gap: 10px; }
+  .wfs-qrcol { gap: 8px; }
+  .wfs-title { font-size: 20px; }
+  .wfs-qr { width: min(100%, 44dvh, 480px); }
+  .wfs-hint { font-size: 14px; }
+  .wfs-info { gap: 8px; }
+  .wfs-row { padding: 8px 14px; }
+  .wfs-v { font-size: 18px; }
+  .wfs-mono { font-size: 16px; }
 }
 @media (hover: hover) { .wfs-x:hover { filter: brightness(.95); } }
 </style>
