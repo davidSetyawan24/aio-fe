@@ -28,7 +28,7 @@ const stats = computed(() => [
 let alive = true
 let lock = false
 let ms = 0 // waktu main yang udah kekumpul
-let segStart = 0 // titik mulai segmen yang lagi jalan (0 = nggak jalan)
+let segStart = -1 // titik mulai segmen (performance.now, monoton); -1 = nggak jalan
 let tick = 0
 let timers = []
 let pairs = 0
@@ -49,18 +49,18 @@ function clearTimers() {
 }
 
 function elapsed() {
-  return ms + (segStart ? Date.now() - segStart : 0)
+  return ms + (segStart >= 0 ? performance.now() - segStart : 0)
 }
 
 function startSegment() {
-  segStart = Date.now()
+  segStart = performance.now()
   clearInterval(tick)
   tick = setInterval(() => { shown.value = Math.floor(elapsed() / 1000) }, 250)
 }
 
 function stopSegment() {
-  if (segStart) ms += Date.now() - segStart
-  segStart = 0
+  if (segStart >= 0) ms += performance.now() - segStart
+  segStart = -1
   clearInterval(tick)
   tick = 0
 }
@@ -84,12 +84,18 @@ function restart() {
   result.value = null
   lock = false
   ms = 0
-  segStart = 0
+  segStart = -1
   pairs = 0
 }
 
 function flip(card) {
-  if (!alive || lock || paused.value || finished.value) return
+  if (!alive) return
+  // lanjut lewat keyboard (Enter/Spasi pas jeda): aktivasi pertama cuma ngelanjutin
+  if (paused.value) {
+    onResume()
+    return
+  }
+  if (lock || finished.value) return
   if (open.value.includes(card.id) || matched.value.includes(card.id)) return
   if (!started.value) {
     started.value = true
@@ -125,7 +131,7 @@ function win() {
   paused.value = false
   stopSegment()
   const secs = Math.max(1, Math.round(ms / 1000))
-  shown.value = Math.floor(ms / 1000)
+  shown.value = secs
   const sub = submitScore(loadData(), 'cocokin', secs)
   if (sub.isRecord) saveData(sub.data)
   const res = {
@@ -203,6 +209,8 @@ const label = (c) => (open.value.includes(c.id) || matched.value.includes(c.id) 
 .mg-cc-b { background: var(--ink); color: var(--lime); font-size: 22px; font-weight: 800; letter-spacing: -0.06em; white-space: nowrap; }
 .mg-cc-b em { font-style: normal; white-space: nowrap; }
 .mg-cc-b em span { color: var(--on-ink); }
+:root.theme-dark .mg-cc-b { background: #141410; box-shadow: 0 0 0 1px var(--hair); }
+:root.theme-dark .mg-cc-b em span { color: #FFFFFF; }
 .mg-cc-f { background: var(--soft); transform: rotateY(180deg); font-size: clamp(26px, 9cqmin, 46px); }
 .mg-cc-card.done .mg-cc-f { background: rgba(200, 240, 74, .35); box-shadow: inset 0 0 0 2px var(--lime); }
 .mg-cc-card.nope .mg-cc-in { animation: mg-cc-nope .4s; }
