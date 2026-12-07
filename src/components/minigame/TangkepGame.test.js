@@ -292,14 +292,15 @@ describe('TangkepGame', () => {
   it('resize mid-game keeps targets inside and the game playable', async () => {
     let roCb = null
     vi.stubGlobal('ResizeObserver', class { constructor(cb) { roCb = cb } observe() {} disconnect() {} })
+    Math.random.mockReturnValue(0.999) // bulatan muncul dekat pojok kanan bawah: (±264, ±464)
     const w = mountGame()
-    await tap(w, ...CENTER)
+    await tap(w, ...CENTER) // tap pertama cuma mulai
     frame(16)
     rects = { width: 200, height: 300, left: 0, top: 0, right: 200, bottom: 300 }
     roCb()
     frame(16)
-    // bulatan yang tadinya di (150,261) dijepit ke x<=200-36, y<=300-36 → (150,261) masih di dalam
-    await tap(w, 150, 261)
+    // arena jadi 200x300: bulatan WAJIB pindah ke x<=200-36=164, y<=300-36=264
+    await tap(w, 164, 264)
     expect(tp(w, 'mg-stat-0').text()).toContain('1')
   })
 
