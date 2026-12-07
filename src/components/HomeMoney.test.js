@@ -60,13 +60,14 @@ describe('HomeMoney', () => {
     const targets = async (w) => {
       ionRouter.push.mockClear()
       for (const k of ['catat', 'todo', 'invoice', 'split']) await w.find(`[data-test="quick-${k}"]`).trigger('click')
+      await w.find('[data-test="quick-parkir"]').trigger('click')
       await w.find('[data-test="hero-catat"]').trigger('click')
       return ionRouter.push.mock.calls.map((c) => c[0])
     }
-    expect(await targets(mountIt())).toEqual(['/tabs/menu/duit/catat', '/tabs/agenda/baru?tanggal=2026-11-16', '/tabs/menu/invoice/baru', '/tabs/menu/split-bill/baru', '/tabs/menu/duit/catat'])
-    expect(await targets(mountIt({}, { '(min-width: 768px)': true }))).toEqual(['/tabs/menu/duit/catat', '/tabs/agenda?tambah=todo', '/tabs/menu/invoice/baru', '/tabs/menu/split-bill/baru', '/tabs/menu/duit/catat'])
-    expect(await targets(mountIt({}, { '(min-width: 768px)': true, '(min-width: 1100px)': true }))).toEqual(['/tabs/menu/duit', '/tabs/agenda?tambah=todo', '/tabs/menu/invoice/baru', '/tabs/menu/split-bill?baru=1', '/tabs/menu/duit'])
+    expect(await targets(mountIt())).toEqual(['/tabs/menu/duit/catat', '/tabs/agenda/baru?tanggal=2026-11-16', '/tabs/menu/invoice/baru', '/tabs/menu/split-bill/baru', '/tabs/menu/inget-parkir', '/tabs/menu/duit/catat'])
+    expect(await targets(mountIt({}, { '(min-width: 768px)': true }))).toEqual(['/tabs/menu/duit/catat', '/tabs/agenda?tambah=todo', '/tabs/menu/invoice/baru', '/tabs/menu/split-bill/baru', '/tabs/menu/inget-parkir', '/tabs/menu/duit/catat'])
+    expect(await targets(mountIt({}, { '(min-width: 768px)': true, '(min-width: 1100px)': true }))).toEqual(['/tabs/menu/duit', '/tabs/agenda?tambah=todo', '/tabs/menu/invoice/baru', '/tabs/menu/split-bill?baru=1', '/tabs/menu/inget-parkir', '/tabs/menu/duit'])
     const labels = mountIt().findAll('.h-qb').map((b) => b.text())
-    expect(labels).toEqual(['💸Catat', '✅To-do', '📄Invoice', '🍕Split bill'])
+    expect(labels).toEqual(['💸Catat', '✅To-do', '📄Invoice', '🍕Split bill', '🅿️Parkir'])
   })
 })

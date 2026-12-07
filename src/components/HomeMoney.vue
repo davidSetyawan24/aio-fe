@@ -74,6 +74,7 @@ const quick = computed(() => [
   { key: 'todo', emoji: '✅', tint: '#E4F7C4', label: 'To-do', to: todoPath(dialog.value, props.today) },
   { key: 'invoice', emoji: '📄', tint: '#DCEBFF', label: 'Invoice', to: '/tabs/menu/invoice/baru' },
   { key: 'split', emoji: '🍕', tint: '#FFE0E6', label: 'Split bill', to: splitPath(wide.value) },
+  { key: 'parkir', emoji: '🅿️', tint: '#DCEBFF', label: 'Parkir', to: '/tabs/menu/inget-parkir' },
 ])
 const go = (path) => ionRouter.push(path)
 </script>
@@ -104,7 +105,7 @@ const go = (path) => ionRouter.push(path)
 .h-ms { font-size: 12px; color: var(--muted); font-weight: 600; margin-top: 2px; }
 .h-ms.red { color: var(--red); }
 
-.h-quick { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.h-quick { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; }
 .h-qb { display: flex; flex-direction: column; align-items: center; gap: 7px; padding: 12px 4px 11px; border: 0; border-radius: 22px; background: var(--card); box-shadow: 0 0 0 1px var(--hair); cursor: pointer; font: 700 12.5px var(--ion-font-family); color: var(--text); transition: transform .2s var(--spring); }
 .h-qb:active, .h-catat:active { transform: scale(.97); }
 .h-qb .ic { width: 42px; height: 42px; border-radius: 14px; font-size: 20px; }

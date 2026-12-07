@@ -9,6 +9,8 @@
 
         <HomeWeather ref="weatherRef" />
 
+        <HomeParking v-if="store.data?.parking" :parking="store.data.parking" />
+
         <HomeGym :active="store.data?.gym?.active ?? null" />
 
         <div v-if="error && !store.data" class="h-error-box">
@@ -40,6 +42,7 @@ import HomeAttention from '@/components/HomeAttention.vue'
 import HomeGym from '@/components/HomeGym.vue'
 import HomeBody from '@/components/HomeBody.vue'
 import HomeMoney from '@/components/HomeMoney.vue'
+import HomeParking from '@/components/HomeParking.vue'
 import HomeWeather from '@/components/HomeWeather.vue'
 import HomeToday from '@/components/HomeToday.vue'
 import NotifBell from '@/components/NotifBell.vue'

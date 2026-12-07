@@ -68,7 +68,7 @@ describe('HomePage', () => {
     expect(w.find('[data-test="hero-value"]').text()).toBe('Rp142.500')
     expect(w.find('[data-test="owed-invoice"]').text()).toContain('Rp31,7jt')
     expect(w.find('[data-test="owed-split"]').text()).toContain('Rp185rb')
-    expect(w.findAll('.h-qb')).toHaveLength(4)
+    expect(w.findAll('.h-qb')).toHaveLength(5)
   })
 
   it('kartu Badan: tampil kalau ada body, hilang kalau null', async () => {
