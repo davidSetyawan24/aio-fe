@@ -117,14 +117,14 @@ describe('GabungGame', () => {
     expect(vals()).toEqual([2, 4])
   })
 
-  it('keys: preventDefault on handled, ignores repeat and modifiers', async () => {
+  it('keys: arrows always preventDefault (except with modifiers), but repeat/modifiers never slide', async () => {
     putSave(boardWith([[0, 0, 2], [0, 1, 2]]), 0)
     const w = await mountGame()
     const rep = await key(w, 'ArrowLeft', { repeat: true })
-    expect(rep.defaultPrevented).toBe(false)
-    await key(w, 'ArrowLeft', { metaKey: true })
-    await key(w, 'ArrowLeft', { ctrlKey: true })
-    await key(w, 'ArrowLeft', { altKey: true })
+    expect(rep.defaultPrevented).toBe(true) // halaman di belakang nggak boleh ke-scroll, tapi nggak geser
+    expect((await key(w, 'ArrowLeft', { metaKey: true })).defaultPrevented).toBe(false)
+    expect((await key(w, 'ArrowLeft', { ctrlKey: true })).defaultPrevented).toBe(false)
+    expect((await key(w, 'ArrowLeft', { altKey: true })).defaultPrevented).toBe(false)
     await settle(w)
     expect(vals()).toEqual([2, 2])
     const ok = await key(w, 'ArrowLeft')
@@ -284,6 +284,15 @@ describe('GabungGame', () => {
     expect(tp('gb-ask').exists()).toBe(false)
   })
 
+  it('arrow keys with the dialog or the result card open are swallowed (preventDefault) without sliding', async () => {
+    putSave(boardWith([[0, 0, 2], [0, 1, 2]]), 6)
+    const w = await mountGame()
+    await tp('gb-again').trigger('click')
+    expect((await key(w, 'ArrowLeft')).defaultPrevented).toBe(true)
+    await settle(w)
+    expect(vals()).toEqual([2, 2])
+  })
+
   it('Escape with the dialog open closes only the dialog, and does not exit the game', async () => {
     putSave(boardWith([[0, 0, 2], [0, 1, 2]]), 6)
     const w = await mountGame()
@@ -339,12 +348,83 @@ describe('GabungGame', () => {
     expect(tp('mg-record').text()).toBe('Rekor 5.000')
   })
 
-  it('a record held by this very board counts as new record when stuck', async () => {
-    putSave(nearlyStuck(), 100, 100) // rekor == skor simpenan: dipegang papan ini
+  it('a record held by this very board counts as new record when stuck without gaining points', async () => {
+    // geser kiri cuma ngisi sel kosong (tanpa gabung), spawn 2 -> mentok; skor akhir == skor simpenan == rekor
+    const b = [[4, 8, 4, 8], [8, 4, 8, 4], [4, 8, 4, 8], [0, 8, 4, 8]]
+    putSave(b, 100, 100)
+    const w = await mountGame()
+    await key(w, 'ArrowLeft')
+    expect(stored().gabung).toBeNull()
+    await settle(w, 700)
+    expect(tp('mg-result').text()).toContain('Mentok!')
+    expect(tp('mg-record').text()).toContain('Rekor baru')
+  })
+
+  it('same stuck board but the record belongs to another run -> plain Rekor N', async () => {
+    putSave([[4, 8, 4, 8], [8, 4, 8, 4], [4, 8, 4, 8], [0, 8, 4, 8]], 100, 5000)
     const w = await mountGame()
     await key(w, 'ArrowLeft')
     await settle(w, 700)
-    expect(tp('mg-record').text()).toContain('Rekor baru')
+    expect(tp('mg-record').text()).toBe('Rekor 5.000')
+  })
+
+  it('stuck with score 0 and no record shows no Rekor 0 chip', async () => {
+    putSave([[4, 8, 4, 8], [8, 4, 8, 4], [4, 8, 4, 8], [0, 8, 4, 8]], 0, 0)
+    const w = await mountGame()
+    await key(w, 'ArrowLeft')
+    await settle(w, 700)
+    expect(tp('mg-result').exists()).toBe(true)
+    expect(tp('mg-record').exists()).toBe(false)
+  })
+
+  it('new board ids keep growing so old tile nodes are never reused', async () => {
+    putSave(boardWith([[0, 0, 2], [0, 1, 2]]), 0)
+    const w = await mountGame()
+    await key(w, 'ArrowLeft')
+    await settle(w)
+    const oldNodes = [...all()]
+    await tp('gb-again').trigger('click')
+    await tp('gb-ask-yes').trigger('click')
+    const fresh = [...all()]
+    expect(fresh).toHaveLength(2)
+    fresh.forEach((n) => expect(oldNodes.includes(n)).toBe(false))
+  })
+
+  it('a lost pointerup does not freeze swiping: a new primary pointer takes over', async () => {
+    putSave(boardWith([[0, 0, 2], [0, 1, 2]]), 0)
+    const w = await mountGame()
+    const root = tp('gb-root').element
+    root.dispatchEvent(ptr('pointerdown', 100, 100, 1)) // up-nya nggak pernah dateng
+    const second = ptr('pointerdown', 100, 100, 2)
+    Object.defineProperty(second, 'isPrimary', { value: true })
+    root.dispatchEvent(second)
+    root.dispatchEvent(ptr('pointerup', 60, 100, 2))
+    await settle(w)
+    expect(vals()).toEqual([2, 4])
+  })
+
+  it('a non-primary second finger does not take over the swipe', async () => {
+    putSave(boardWith([[0, 0, 2], [0, 1, 2]]), 0)
+    const w = await mountGame()
+    const root = tp('gb-root').element
+    root.dispatchEvent(ptr('pointerdown', 100, 100, 1))
+    const second = ptr('pointerdown', 100, 100, 2)
+    Object.defineProperty(second, 'isPrimary', { value: false })
+    root.dispatchEvent(second)
+    root.dispatchEvent(ptr('pointerup', 60, 100, 2))
+    await settle(w)
+    expect(vals()).toEqual([2, 2])
+  })
+
+  it('lostpointercapture cancels the swipe in progress', async () => {
+    putSave(boardWith([[0, 0, 2], [0, 1, 2]]), 0)
+    const w = await mountGame()
+    const root = tp('gb-root').element
+    root.dispatchEvent(ptr('pointerdown', 100, 100, 1))
+    root.dispatchEvent(ptr('lostpointercapture', 100, 100, 1))
+    root.dispatchEvent(ptr('pointerup', 40, 100, 1))
+    await settle(w)
+    expect(vals()).toEqual([2, 2])
   })
 
   it('Ulang dialog opened during the stuck wait is closed when the result card appears', async () => {

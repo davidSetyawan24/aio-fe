@@ -78,7 +78,7 @@ function clearTimers() {
 function newBoard() {
   clearTimers()
   tiles = []
-  nextId = 1
+  // nextId sengaja nggak di-reset: id kotak terus naik biar elemen kotak lama nggak kepake ulang (kotak baru nggak meluncur)
   for (let i = 0; i < 2; i++) {
     const t = spawn(tiles, nextId++)
     if (t) tiles.push(t)
@@ -178,7 +178,7 @@ function finish() {
       value: score.value.toLocaleString('id-ID'),
       sub: `poin · angka paling gede ${topV}`,
       isRecord: score.value > 0 && (holdsRecord || score.value > startBest),
-      recordText: `Rekor ${bestStored.value.toLocaleString('id-ID')}`,
+      recordText: bestStored.value ? `Rekor ${bestStored.value.toLocaleString('id-ID')}` : '',
     }
   }, 500)
 }
@@ -204,14 +204,16 @@ function onKey(e) {
     return
   }
   const dir = DIRS[e.code]
-  if (!dir || e.repeat || e.metaKey || e.ctrlKey || e.altKey) return
-  if (result.value || asking.value) return
-  e.preventDefault()
+  if (!dir || e.metaKey || e.ctrlKey || e.altKey) return
+  e.preventDefault() // panah yang diabaikan pun ditahan, biar halaman di belakang nggak ke-scroll
+  if (e.repeat || result.value || asking.value) return
   slide(dir)
 }
 
 function onDown(e) {
-  if (swipeId !== null || asking.value || result.value) return
+  if (asking.value || result.value) return
+  // pointerup/cancel yang hilang nggak boleh ngebekuin swipe: pointer primer baru ngambil alih
+  if (swipeId !== null && !e.isPrimary) return
   if (e.pointerType === 'mouse' && e.button !== 0) return
   if (e.target?.closest?.('button, [role="dialog"]')) return
   swipeId = e.pointerId
@@ -275,6 +277,7 @@ onBeforeUnmount(() => {
       @pointerdown="onDown"
       @pointerup="onUp"
       @pointercancel="onCancel"
+      @lostpointercapture="onCancel"
     >
       <div
         class="mg-gb-board"
