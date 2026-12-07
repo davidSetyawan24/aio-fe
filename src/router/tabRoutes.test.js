@@ -32,6 +32,7 @@ const cctvStub = { render: () => null }
 const badanSubStub = { render: () => null }
 const marginStub = { render: () => null }
 const rodaStub = { render: () => null }
+const skorStub = { render: () => null }
 const gymStubs = Object.fromEntries(['GymPage', 'GymLivePage', 'GymSummaryPage', 'GymHistoryPage', 'GymSessionPage', 'GymChartPage', 'GymProgramPage', 'AiChatPage'].map((k) => [k, { render: () => null }]))
 const routes = buildTabRoutes({
   ComingSoon: stub, MenuPage: stub, ProfilePage: stub, ChangePasswordPage: passwordStub, DevicePage: deviceStub,
@@ -39,7 +40,7 @@ const routes = buildTabRoutes({
   CategoryPage: categoryStub, CategoryFormPage: categoryFormStub, DuitPage: duitStub, ExpenseFormPage: expenseFormStub,
   BudgetPage: budgetStub, SplitBillPage: splitStub, SplitBillDetailPage: splitDetailStub, SplitBillFormPage: splitFormStub, AgendaPage: agendaStub, AgendaFormPage: agendaFormStub,
   BayarRutinPage: billsStub, BayarRutinFormPage: billFormStub, UangPage: uangStub,
-  InvoicePage: invoiceStub, InvoiceDetailPage: invoiceDetailStub, InvoiceSettingsPage: invoiceSettingsStub, InvoiceFormPage: invoiceFormStub, HomePage: homeStub, PersonalPage: personalStub, PersonalSubPage: personalSubStub, CctvPage: cctvStub, BadanSubPage: badanSubStub, KalkulatorMarginPage: marginStub, PuterRodaPage: rodaStub, ...gymStubs,
+  InvoicePage: invoiceStub, InvoiceDetailPage: invoiceDetailStub, InvoiceSettingsPage: invoiceSettingsStub, InvoiceFormPage: invoiceFormStub, HomePage: homeStub, PersonalPage: personalStub, PersonalSubPage: personalSubStub, CctvPage: cctvStub, BadanSubPage: badanSubStub, KalkulatorMarginPage: marginStub, PuterRodaPage: rodaStub, PapanSkorPage: skorStub, ...gymStubs,
 })
 const find = (path) => routes.find((r) => r.path === path)
 
@@ -61,6 +62,11 @@ describe('buildTabRoutes', () => {
 
   it('opens Puter roda on its own page', () => {
     expect(find('menu/puter-roda').component).toBe(rodaStub)
+  })
+
+  it('opens Papan skor on its own page, tab bar stays', () => {
+    expect(find('menu/papan-skor').component).toBe(skorStub)
+    expect(find('menu/papan-skor').meta?.hideTabs).toBeFalsy()
   })
 
   it('opens the Beranda tab on its own page', () => {

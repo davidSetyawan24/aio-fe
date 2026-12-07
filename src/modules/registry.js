@@ -35,6 +35,8 @@ export const modules = [
   { key: 'badan', label: 'Badan', emoji: '⚖️', tint: '#E4F7C4', category: 'kesehatan', status: 'ready' },
   // 21/11: catat latihan (PPLUL), timer istirahat, ringkasan, riwayat, grafik per gerakan.
   { key: 'gym', label: 'Gym', emoji: '🏋️', tint: '#FFE9D6', category: 'kesehatan', status: 'ready' },
+  // 07/12: ngitung skor olahraga (badminton, padel, tenis…) — HP dipegang orang lain, cuma di FE, skor disimpen di device.
+  { key: 'papan-skor', label: 'Papan skor', emoji: '🏆', tint: '#FFF3B8', category: 'kesehatan', status: 'ready' },
   // 18/11: dokumen (KTP, SIM, paspor, STNK…), biodata & alamat — dikunci PIN, isinya dienkripsi di server.
   { key: 'data-pribadi', label: 'Data Pribadi', emoji: '🪪', tint: '#DCEBFF', category: 'pribadi', status: 'ready' },
   // 18/11: liat 2 kamera rumah live — cuma dari Chrome di Mac, lewat app mini "AIO CCTV" di Mac itu (server AIO nggak ikut).
