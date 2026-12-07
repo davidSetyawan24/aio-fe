@@ -274,4 +274,61 @@ describe('CocokinGame', () => {
     expect(card(3).classes()).toContain('open')
     expect(tp('cc-grid').element.querySelectorAll('.nope')).toHaveLength(0)
   })
+
+  it('header Waktu matches the result card (11.6 s rounds to 12)', async () => {
+    const w = mountGame()
+    await click(w, 0)
+    vi.advanceTimersByTime(10200)
+    await click(w, pairOf(0))
+    vi.advanceTimersByTime(200)
+    await solveAll(w) // total ±12,6 dtk
+    vi.advanceTimersByTime(700)
+    await w.vm.$nextTick()
+    const secs = tp('mg-result').text().match(/(\d+) dtk/)[1]
+    expect(tp('mg-stat-1').text()).toContain(`${secs} dtk`)
+  })
+
+  it('header Waktu shows 1 dtk like the card for a run under 1 s', async () => {
+    const w = mountGame()
+    await solveAll(w)
+    vi.advanceTimersByTime(700)
+    await w.vm.$nextTick()
+    expect(tp('mg-result').text()).toContain('1 dtk')
+    expect(tp('mg-stat-1').text()).toContain('1 dtk')
+  })
+
+  it('activating a card while paused only resumes (no card opened, no move)', async () => {
+    const w = mountGame()
+    await click(w, 0)
+    setHidden(true)
+    await w.vm.$nextTick()
+    expect(tp('mg-pause').exists()).toBe(true)
+    const b = wrongOf(0)
+    await click(w, b)
+    expect(tp('mg-pause').exists()).toBe(false)
+    expect(card(b).classes()).not.toContain('open')
+    expect(tp('mg-stat-0').text()).toContain('0')
+    await click(w, b)
+    expect(tp('mg-stat-0').text()).toContain('1')
+  })
+
+  it('background during the 850 ms mismatch wait: cards still close, lock is released', async () => {
+    const w = mountGame()
+    const b = wrongOf(0)
+    await click(w, 0)
+    await click(w, b)
+    setHidden(true)
+    await w.vm.$nextTick()
+    vi.advanceTimersByTime(900)
+    await w.vm.$nextTick()
+    expect(card(0).classes()).not.toContain('open')
+    expect(card(b).classes()).not.toContain('open')
+    setHidden(false)
+    await tp('mg-pause').trigger('click')
+    await click(w, 0)
+    expect(card(0).classes()).toContain('open')
+    await click(w, pairOf(0))
+    expect(tp('mg-stat-0').text()).toContain('2')
+  })
 })
+
