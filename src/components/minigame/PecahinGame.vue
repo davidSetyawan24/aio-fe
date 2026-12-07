@@ -25,6 +25,7 @@ let alive = true
 let left = 0
 let refillTimer = 0
 let ro = null
+let seq = 0 // naik terus: tiap generasi gelembung (build/refill) dapet key baru
 const held = new Set()
 
 function buzz(n) {
@@ -36,10 +37,11 @@ function build(g) {
   refillTimer = 0
   grid.value = g
   const n = g.cols * g.rows
+  const gen = ++seq
   bubs.value = Array.from({ length: n }, (_, i) => ({
     i,
     popped: false,
-    gen: 0,
+    gen,
     delay: ((i % g.cols) + Math.floor(i / g.cols)) * 25,
   }))
   left = n
@@ -59,7 +61,8 @@ function refill(from) {
   refillTimer = 0
   if (!alive) return
   const cols = grid.value.cols
-  bubs.value = bubs.value.map((b) => ({ ...b, popped: false, gen: b.gen + 1, delay: waveDelay(b.i, from, cols) }))
+  const gen = ++seq
+  bubs.value = bubs.value.map((b) => ({ ...b, popped: false, gen, delay: waveDelay(b.i, from, cols) }))
   left = bubs.value.length
 }
 
@@ -87,12 +90,16 @@ function hit(e) {
 
 function onDown(e) {
   e.preventDefault()
+  if (e.pointerType === 'mouse' && e.button !== 0) return // klik kanan/tengah nggak ngitung
   held.add(e.pointerId)
+  // event move/up tetep nyampe ke root walau elemen gelembung diganti (tumbuh lagi / bangun ulang)
+  try { root.value?.setPointerCapture?.(e.pointerId) } catch { /* diem aja */ }
   hit(e)
 }
 
 function onMove(e) {
-  if (held.has(e.pointerId) || e.pointerType !== 'mouse') hit(e)
+  // jari: move cuma muncul pas nempel. mouse/pen: harus lagi ditahan (buttons) — hover nggak mecahin
+  if (e.pointerType === 'touch' || (held.has(e.pointerId) && e.buttons !== 0)) hit(e)
 }
 
 function onUp(e) {

@@ -28,6 +28,8 @@ const ptr = (type, x, extra = {}) => {
   const e = new MouseEvent(type, { clientX: x, clientY: 0, bubbles: true, cancelable: true })
   Object.defineProperty(e, 'pointerId', { value: extra.id ?? 1 })
   Object.defineProperty(e, 'pointerType', { value: extra.kind ?? 'touch' })
+  Object.defineProperty(e, 'buttons', { value: extra.buttons ?? (type === 'pointerdown' || type === 'pointermove' ? 1 : 0) })
+  Object.defineProperty(e, 'button', { value: extra.button ?? 0 })
   return e
 }
 const fire = async (w, type, x, extra) => {
@@ -195,5 +197,62 @@ describe('PecahinGame', () => {
     expect(src).toContain(':root.theme-dark .mg-pc-bub:not(.mg-pc-pop) { opacity: .92; }')
     expect(src).not.toMatch(/:root\.theme-dark \.mg-pc-bub \{/)
     expect(src).toMatch(/\.mg-pc-bub\.mg-pc-pop \{[^}]*opacity: 0/)
+  })
+
+  it('mouse move with buttons 0 does not pop even after a stuck down', async () => {
+    const w = await mountGame()
+    await fire(w, 'pointerdown', 0, { kind: 'mouse' })
+    await fire(w, 'pointermove', 1, { kind: 'mouse', buttons: 0 })
+    expect(poppedCount()).toBe(1)
+  })
+
+  it('right click does not pop and is not held', async () => {
+    const w = await mountGame()
+    await fire(w, 'pointerdown', 0, { kind: 'mouse', button: 2, buttons: 2 })
+    expect(poppedCount()).toBe(0)
+    await fire(w, 'pointermove', 1, { kind: 'mouse' })
+    expect(poppedCount()).toBe(0)
+  })
+
+  it('pen hover does not pop, held pen does', async () => {
+    const w = await mountGame()
+    await fire(w, 'pointermove', 3, { kind: 'pen', buttons: 0 })
+    expect(poppedCount()).toBe(0)
+    await fire(w, 'pointerdown', 0, { kind: 'pen' })
+    await fire(w, 'pointermove', 1, { kind: 'pen' })
+    expect(poppedCount()).toBe(2)
+  })
+
+  it('captures the pointer on the root; survives missing/throwing capture', async () => {
+    const w = await mountGame()
+    const el = tp('pc-root').element
+    el.setPointerCapture = vi.fn()
+    await fire(w, 'pointerdown', 0, { id: 7 })
+    expect(el.setPointerCapture).toHaveBeenCalledWith(7)
+    el.setPointerCapture = vi.fn(() => { throw new Error('x') })
+    await fire(w, 'pointerdown', 1, { id: 8 })
+    expect(poppedCount()).toBe(2)
+    delete el.setPointerCapture
+    await fire(w, 'pointerdown', 2, { id: 9 })
+    expect(poppedCount()).toBe(3)
+  })
+
+  it('rebuild before any regrow recreates bubble elements', async () => {
+    const w = await mountGame()
+    const before = bub(0).element
+    size = { width: 800, height: 600 }
+    roCb()
+    await w.vm.$nextTick()
+    expect(bub(0).element).not.toBe(before)
+  })
+
+  it('regrow recreates bubble elements', async () => {
+    const w = await mountGame()
+    const n = bubCount()
+    const before = bub(0).element
+    for (let i = 0; i < n; i++) await fire(w, 'pointermove', i)
+    vi.advanceTimersByTime(450)
+    await w.vm.$nextTick()
+    expect(bub(0).element).not.toBe(before)
   })
 })
