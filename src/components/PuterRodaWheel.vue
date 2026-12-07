@@ -112,6 +112,7 @@ onBeforeUnmount(() => clearTimeout(timer))
 .pr-hub { cursor: pointer; }
 .pr-hub.off { cursor: default; }
 .pr-pointer { position: absolute; left: 50%; top: -6px; width: 34px; height: 42px; margin-left: -17px; transform-origin: 50% 10px; z-index: 2; filter: drop-shadow(0 6px 10px rgba(0, 0, 0, .25)); }
+:root.theme-dark .pr-pointer path { stroke: rgba(255, 255, 255, .6); stroke-width: 1.5; }
 .pr-pointer.kick { animation: pr-kick .16s ease-out; }
 @keyframes pr-kick { 40% { transform: rotate(-22deg); } }
 .pr-burst { position: absolute; inset: 0; pointer-events: none; z-index: 3; }
