@@ -136,7 +136,7 @@ describe('TumpukGame', () => {
     expect(tp(w, 'mg-result').exists()).toBe(false)
   })
 
-  it('unmount before 900 ms leaves no result and no extra save', async () => {
+  it('unmount before 900 ms leaves no result; the record is already saved once', async () => {
     const w = mountGame()
     let guard = 0
     let crashed = false
@@ -152,7 +152,8 @@ describe('TumpukGame', () => {
     wrappers = []
     vi.advanceTimersByTime(2000)
     expect(document.querySelector('[data-test="mg-result"]')).toBeNull()
-    expect(saveSpy.mock.calls.filter((c) => c[0] === STORAGE_KEY).length).toBe(0)
+    expect(saveSpy.mock.calls.filter((c) => c[0] === STORAGE_KEY).length).toBe(1)
+    expect(stored().best.tumpuk).toBeGreaterThanOrEqual(1)
     expect(rafCbs.length).toBe(0)
   })
 

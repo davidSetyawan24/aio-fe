@@ -36,6 +36,7 @@ let ctx = null
 let raf = 0
 let last = 0
 let doneTimer = 0
+let pending = null
 let ro = null
 let dirty = true
 let colors = { text: '#141410', soft: '#ECEBE6', ink: '#141410', lime: '#C8F04A' }
@@ -87,6 +88,7 @@ function measure() {
 function restart() {
   clearTimeout(doneTimer)
   doneTimer = 0
+  pending = null
   result.value = null
   paused.value = false
   started.value = false
@@ -111,6 +113,7 @@ function tap() {
   if (res.outcome === 'miss') {
     dead = true
     buzz(40)
+    settle()
     doneTimer = setTimeout(finish, 900)
     return
   }
@@ -125,13 +128,13 @@ function tap() {
   score.value = tower.score
 }
 
-function finish() {
-  if (!alive) return
+// rekor disimpen pas roboh; kartu hasil baru nongol abis jeda
+function settle() {
   const sc = tower ? tower.score : score.value
   const sub = submitScore(loadData(), 'tumpuk', sc)
   if (sub.isRecord) saveData(sub.data)
   best.value = sub.best
-  result.value = {
+  pending = {
     emoji: '💥',
     title: 'Menaranya roboh!',
     value: sc,
@@ -139,6 +142,12 @@ function finish() {
     isRecord: sub.isRecord,
     recordText: !sub.isRecord && sub.best ? `Rekor ${sub.best}` : '',
   }
+}
+
+function finish() {
+  if (!alive || !pending) return
+  result.value = pending
+  pending = null
 }
 
 function step(dt) {
