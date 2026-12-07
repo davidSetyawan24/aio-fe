@@ -52,4 +52,43 @@ describe('createWakeLock', () => {
     await tick()
     expect(request).toHaveBeenCalledTimes(3)
   })
+
+  it('stop sebelum request selesai -> kunci telat dilepas', async () => {
+    const release = vi.fn(() => Promise.resolve())
+    let resolve
+    const request = vi.fn(() => new Promise((r) => { resolve = r }))
+    const wl = createWakeLock({ nav: { wakeLock: { request } }, doc: fakeDoc() })
+    const p = wl.start()
+    wl.stop()
+    resolve({ release })
+    await p
+    expect(release).toHaveBeenCalledTimes(1)
+  })
+
+  it('kunci kedua melepas kunci sebelumnya', async () => {
+    const releases = []
+    const request = vi.fn(() => {
+      const release = vi.fn(() => Promise.resolve())
+      releases.push(release)
+      return Promise.resolve({ release })
+    })
+    const wl = createWakeLock({ nav: { wakeLock: { request } }, doc: fakeDoc() })
+    await wl.start()
+    await wl.start()
+    expect(releases[0]).toHaveBeenCalledTimes(1)
+    expect(releases[1]).not.toHaveBeenCalled()
+    wl.stop()
+    expect(releases[1]).toHaveBeenCalledTimes(1)
+  })
+
+  it('visibilitychange saat hidden nggak request', async () => {
+    const doc = fakeDoc()
+    const { nav, request } = fakeNav()
+    const wl = createWakeLock({ nav, doc })
+    await wl.start()
+    doc.visibilityState = 'hidden'
+    doc.dispatchEvent(new Event('visibilitychange'))
+    await tick()
+    expect(request).toHaveBeenCalledTimes(1)
+  })
 })

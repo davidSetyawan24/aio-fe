@@ -4,10 +4,18 @@ export function createWakeLock({ nav = navigator, doc = document } = {}) {
   let listening = false
   let sentinel = null
 
+  function releaseLock(s) {
+    try { Promise.resolve(s?.release?.()).catch(() => {}) } catch { /* ditelen */ }
+  }
+
   async function request() {
     try {
       if (!nav.wakeLock) return
-      sentinel = await nav.wakeLock.request('screen')
+      const s = await nav.wakeLock.request('screen')
+      if (!active) { releaseLock(s); return }
+      const prev = sentinel
+      sentinel = s
+      if (prev && prev !== s) releaseLock(prev)
     } catch { /* ditolak / nggak didukung: diem */ }
   }
 
@@ -32,7 +40,7 @@ export function createWakeLock({ nav = navigator, doc = document } = {}) {
       }
       const s = sentinel
       sentinel = null
-      try { Promise.resolve(s?.release?.()).catch(() => {}) } catch { /* ditelen */ }
+      releaseLock(s)
     },
   }
 }
