@@ -133,9 +133,8 @@ describe('HomeWeather', () => {
     expect(raw).not.toMatch(/-6\.214|106\.845/)
   })
 
-  it('unmount pas fetch jalan: aman, listener dicopot', async () => {
+  it('unmount pas fetch jalan: aman, hasil dibuang', async () => {
     setup()
-    const rm = vi.spyOn(document, 'removeEventListener')
     let release
     fetchMock.mockReturnValue(new Promise((r) => { release = r }))
     const w = mount(HomeWeather)
@@ -143,7 +142,75 @@ describe('HomeWeather', () => {
     w.unmount()
     release({ status: 200, json: async () => forecast })
     await flushPromises()
-    expect(rm).toHaveBeenCalledWith('visibilitychange', expect.any(Function))
-    expect(store['aio-cuaca']).toBeUndefined()
+    expect(store['aio-cuaca']).not.toContain('"data"')
+  })
+
+  it('kartu nggak pasang listener visibilitychange sendiri', async () => {
+    setup()
+    const add = vi.spyOn(document, 'addEventListener')
+    await mountIt()
+    expect(add).not.toHaveBeenCalledWith('visibilitychange', expect.any(Function))
+  })
+
+  it('fetch menggantung: abis 10 dtk keluar dari loading, tap berikutnya jalan', async () => {
+    setup()
+    fetchMock.mockReturnValueOnce(new Promise(() => {}))
+    const w = await mountIt()
+    expect(w.text()).toContain('Lagi ngecek cuaca…')
+    await vi.advanceTimersByTimeAsync(10000)
+    await flushPromises()
+    expect(w.text()).toContain('Cuaca lagi nggak bisa dimuat')
+    await w.trigger('click')
+    await flushPromises()
+    expect(fetchMock).toHaveBeenCalledTimes(2)
+    expect(w.get('[data-test="hw-line1"]').text()).toContain('26°')
+  })
+
+  it('fetch menggantung dengan cache lama: jadi stale', async () => {
+    setup(cacheObj({ fetchedAt: NOW.getTime() - 3_600_000 }))
+    fetchMock.mockReturnValueOnce(new Promise(() => {}))
+    const w = await mountIt()
+    await vi.advanceTimersByTimeAsync(10000)
+    await flushPromises()
+    expect(w.get('[data-test="hw-small"]').text()).toContain('belum bisa muat ulang')
+  })
+
+  it('Izinin: GPS dikasih 30 dtk (dialog izin), bukan 10', async () => {
+    perm = 'prompt'
+    setup()
+    geoImpl = (ok) => setTimeout(() => geoOk(ok), 20000)
+    const w = await mountIt()
+    await w.get('[data-test="hw-izinin"]').trigger('click')
+    await vi.advanceTimersByTimeAsync(20000)
+    await flushPromises()
+    expect(w.get('[data-test="hw-line1"]').text()).toContain('26°')
+  })
+
+  it('jalur otomatis tetap 10 dtk', async () => {
+    setup()
+    geoImpl = (ok) => setTimeout(() => geoOk(ok), 20000)
+    const w = await mountIt()
+    await vi.advanceTimersByTimeAsync(10000)
+    await flushPromises()
+    expect(w.text()).toContain('Cuaca lagi nggak bisa dimuat')
+  })
+
+  it('everOk ditulis begitu GPS berhasil walau fetch gagal', async () => {
+    perm = 'prompt'
+    setup()
+    fetchMock.mockRejectedValue(new Error('offline'))
+    const w = await mountIt()
+    await w.get('[data-test="hw-izinin"]').trigger('click')
+    await flushPromises()
+    expect(JSON.parse(store['aio-cuaca']).everOk).toBe(true)
+    expect(w.text()).toContain('Cuaca lagi nggak bisa dimuat')
+  })
+
+  it('Space ngaktifin kartu (role=button)', async () => {
+    setup(cacheObj())
+    const w = await mountIt()
+    await w.trigger('keydown', { key: ' ' })
+    await flushPromises()
+    expect(fetchMock).toHaveBeenCalledTimes(1)
   })
 })

@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { fetchForecast, getPosition, markDenied, permissionState, readCache, writeCache } from '@/lib/weatherSource.js'
+import { fetchForecast, getPosition, permissionState, readCache, writeCache } from '@/lib/weatherSource.js'
 
 const body = {
   current: { time: '2026-12-07T14:00', temperature_2m: 26.4, weather_code: 63, is_day: 1 },
@@ -43,6 +43,7 @@ describe('fetchForecast', () => {
     const r = await fetchForecast(-6.2146, 106.8451, f)
     expect(f).toHaveBeenCalledWith(
       'https://api.open-meteo.com/v1/forecast?latitude=-6.21&longitude=106.85&current=temperature_2m,weather_code,is_day,precipitation&hourly=precipitation_probability,weather_code&timezone=Asia/Jakarta&forecast_days=1',
+      expect.objectContaining({ signal: expect.anything() }),
     )
     expect(r.temp).toBe(26)
   })
@@ -54,15 +55,35 @@ describe('fetchForecast', () => {
   })
 })
 
+describe('fetchForecast timeout', () => {
+  it('fetch menggantung = reject abis 10 dtk', async () => {
+    vi.useFakeTimers()
+    const out = fetchForecast(1, 2, () => new Promise(() => {})).catch((e) => e)
+    await vi.advanceTimersByTimeAsync(10000)
+    expect((await out).message).toBe('timeout')
+  })
+})
+
+describe('getPosition timeout kustom', () => {
+  it('30 dtk: belum reject di 10 dtk, reject di 30 dtk', async () => {
+    vi.useFakeTimers()
+    let res
+    getPosition({ getCurrentPosition: () => {} }, 30000).catch((e) => { res = e })
+    await vi.advanceTimersByTimeAsync(10000)
+    expect(res).toBeUndefined()
+    await vi.advanceTimersByTimeAsync(20000)
+    expect(res).toEqual({ denied: false })
+  })
+})
+
 describe('cache & izin', () => {
   it('JSON rusak = null', () => {
     expect(readCache(store({ 'aio-cuaca': '{rusak' }))).toBeNull()
   })
-  it('tulis lalu baca; markDenied nambah flag', () => {
+  it('tulis lalu baca', () => {
     const s = store()
     writeCache({ date: '2026-12-07', everOk: true }, s)
-    markDenied(s)
-    expect(readCache(s)).toEqual({ date: '2026-12-07', everOk: true, denied: true })
+    expect(readCache(s)).toEqual({ date: '2026-12-07', everOk: true })
   })
   it('permissionState: error = unknown', async () => {
     expect(await permissionState({})).toBe('unknown')

@@ -7,6 +7,7 @@
     :tabindex="tappable ? 0 : undefined"
     @click="onCard"
     @keydown.enter="onCard"
+    @keydown.space.prevent="onCard"
   >
     <template v-if="shown">
       <div class="hw-1" data-test="hw-line1">{{ shown.emoji }} {{ shown.label }} · {{ shown.temp }}°</div>
@@ -34,7 +35,7 @@
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import { wibNow } from '@/lib/home.js'
 import { cacheState, describe, isRainCode, outlook, rainRanges, syncLabel } from '@/lib/weather.js'
-import { fetchForecast, getPosition, markDenied, permissionState, readCache, writeCache } from '@/lib/weatherSource.js'
+import { fetchForecast, getPosition, permissionState, readCache, writeCache } from '@/lib/weatherSource.js'
 
 /** Kartu cuaca Beranda: GPS → Open-Meteo, cache 15 menit, data lama ≤ 3 jam kalau gagal. */
 // status: loading | ask | denied | ready | stale | error
@@ -77,7 +78,7 @@ async function run(force, { skipAsk = false, quiet = false } = {}) {
     const perm = await permissionState()
     if (!alive) return
     if (perm === 'denied' && !skipAsk) { status.value = 'denied'; return }
-    if (!skipAsk && perm !== 'granted' && !usable?.everOk) { status.value = 'ask'; return }
+    if (!skipAsk && perm !== 'granted' && !cache?.everOk) { status.value = 'ask'; return }
     const wib = wibNow()
     nowHour.value = Math.floor(wib.minutes / 60)
     if (data.value) refreshing.value = true
@@ -90,14 +91,16 @@ async function run(force, { skipAsk = false, quiet = false } = {}) {
 
     let pos
     try {
-      pos = await getPosition()
+      pos = await getPosition(undefined, skipAsk ? 30000 : 10000)
     } catch (e) {
       if (!alive) return
-      if (e?.denied) { markDenied(); status.value = 'denied'; return }
+      if (e?.denied) { status.value = 'denied'; return }
       fallback(null, null)
       return
     }
     if (!alive) return
+    // Lokasi pernah berhasil: dicatet dulu, biar fetch gagal nggak bikin kartu balik minta izin.
+    if (!cache?.everOk) writeCache({ ...cache, everOk: true })
     if (!force && usable && cacheState(usable, Date.now(), wib.date, pos.lat, pos.lon) === 'fresh') {
       show(usable, 'ready')
       return
@@ -126,17 +129,9 @@ function onCard() {
   else if (['ready', 'stale', 'error'].includes(status.value)) run(true)
 }
 
-function onVisible() {
-  if (document.visibilityState === 'visible') refresh(false)
-}
-
-onMounted(() => {
-  document.addEventListener('visibilitychange', onVisible)
-  refresh(false)
-})
+onMounted(() => refresh(false))
 onBeforeUnmount(() => {
   alive = false
-  document.removeEventListener('visibilitychange', onVisible)
 })
 
 defineExpose({ refresh })

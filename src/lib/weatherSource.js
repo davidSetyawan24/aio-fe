@@ -42,16 +42,25 @@ export function getPosition(geo = globalThis.navigator?.geolocation, timeoutMs =
   })
 }
 
-export async function fetchForecast(lat, lon, fetchImpl = globalThis.fetch) {
+export async function fetchForecast(lat, lon, fetchImpl = globalThis.fetch, timeoutMs = 10000) {
   const url =
     `https://api.open-meteo.com/v1/forecast?latitude=${roundCoord(lat)}&longitude=${roundCoord(lon)}` +
     '&current=temperature_2m,weather_code,is_day,precipitation' +
     '&hourly=precipitation_probability,weather_code&timezone=Asia/Jakarta&forecast_days=1'
-  const res = await fetchImpl(url)
-  if (!res || res.status !== 200) throw new Error('cuaca')
-  const parsed = parseForecast(await res.json())
-  if (!parsed) throw new Error('cuaca')
-  return parsed
+  const ctrl = new AbortController()
+  const timer = setTimeout(() => ctrl.abort(), timeoutMs)
+  try {
+    const res = await Promise.race([
+      fetchImpl(url, { signal: ctrl.signal }),
+      new Promise((_, reject) => ctrl.signal.addEventListener('abort', () => reject(new Error('timeout')))),
+    ])
+    if (!res || res.status !== 200) throw new Error('cuaca')
+    const parsed = parseForecast(await res.json())
+    if (!parsed) throw new Error('cuaca')
+    return parsed
+  } finally {
+    clearTimeout(timer)
+  }
 }
 
 export function readCache(storage = globalThis.localStorage) {
@@ -67,8 +76,4 @@ export function writeCache(cache, storage = globalThis.localStorage) {
   try {
     storage.setItem(KEY, JSON.stringify(cache))
   } catch { /* penyimpanan penuh / diblok: abaikan */ }
-}
-
-export function markDenied(storage = globalThis.localStorage) {
-  writeCache({ ...readCache(storage), denied: true }, storage)
 }

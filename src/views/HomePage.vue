@@ -80,6 +80,7 @@ onIonViewDidLeave(() => (active = false))
 function onVisible() {
   if (active && document.visibilityState === 'visible') {
     now.value = wibNow()
+    weatherRef.value?.refresh(false)
     load()
   }
 }
