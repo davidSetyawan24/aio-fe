@@ -10,7 +10,7 @@
             <div class="shell rise" style="--i: 2">
               <div class="core">
                 <div class="pr-add">
-                  <input ref="inputEl" v-model="draft" data-test="input" aria-label="Tambah pilihan" type="text" enterkeyhint="done" maxlength="40" autocomplete="off" placeholder="Ketik pilihan, terus Enter" @keydown.enter.prevent="onEnter" @paste="onPaste" />
+                  <input ref="inputEl" v-model="draft" data-test="input" aria-label="Tambah pilihan" type="text" enterkeyhint="done" maxlength="40" autocomplete="off" placeholder="Ketik pilihan, terus Enter" @keydown.enter="onEnter" @paste="onPaste" />
                   <button data-test="add" aria-label="Tambah" :disabled="items.length >= MAX_OPTIONS" @click="submit"><PhPlus :size="18" weight="bold" /></button>
                 </div>
                 <p class="pr-hint" :class="{ bad: hint.bad }" data-test="hint">{{ hint.text }}</p>
@@ -126,10 +126,12 @@ function submit() {
   }
 }
 function onEnter(e) {
-  if (e.isComposing) return
+  if (e.isComposing || e.keyCode === 229) return
+  e.preventDefault()
   submit()
 }
 function onPaste(e) {
+  if (spinning.value) { e.preventDefault(); return }
   const text = e.clipboardData?.getData('text') ?? ''
   if (!/\n/.test(text)) return
   e.preventDefault()
@@ -168,7 +170,7 @@ function spin() {
   clearResult()
   const index = randomIndex(n)
   const picked = list[index]
-  const to = stopRotation(rotation.value, n, index, randomJitter())
+  const to = stopRotation(rotation.value, n, index, randomJitter(), reduced.value ? 1 : 6)
   let lastSeg = segmentAt(rotation.value, n)
   const mine = runSpin({
     from: rotation.value,
@@ -187,7 +189,7 @@ function spin() {
     spinning.value = false
     winnerId.value = picked.id
     celebrate.value++
-    nextTick(() => resultEl.value?.scrollIntoView({ behavior: 'smooth', block: 'nearest' }))
+    nextTick(() => resultEl.value?.scrollIntoView({ behavior: reduced.value ? 'auto' : 'smooth', block: 'nearest' }))
   })
 }
 
@@ -209,7 +211,7 @@ onBeforeUnmount(() => { handle?.cancel(); handle = null })
 </script>
 
 <style scoped>
-.pr-page { padding-bottom: calc(130px + env(safe-area-inset-bottom)); }
+.pr-page { padding-bottom: 16px; }
 .pr-page:not(.wide) { max-width: 620px; }
 .pr-label { display: flex; justify-content: space-between; align-items: baseline; font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: .16em; color: var(--muted); margin: 22px 8px 10px; }
 .pr-label small { font-size: 11.5px; letter-spacing: 0; text-transform: none; font-weight: 600; }
@@ -248,7 +250,7 @@ onBeforeUnmount(() => { handle?.cancel(); handle = null })
 .pr-pill.sm { height: 48px; font-size: 14.5px; padding-left: 18px; gap: 10px; }
 .pr-pill.sm .ic { width: 34px; height: 34px; }
 
-.pr-result { position: relative; overflow: hidden; padding: 22px; border-radius: 25px; background: #141410; color: #F3F2EE; animation: pr-rise .7s var(--spring) both; }
+.pr-result { position: relative; overflow: hidden; padding: 22px; border-radius: 25px; background: #141410; color: #F3F2EE; animation: pr-rise .7s var(--spring) both; scroll-margin-bottom: calc(88px + env(safe-area-inset-bottom)); }
 .pr-result::before { content: ''; position: absolute; right: -70px; top: -90px; width: 260px; height: 260px; border-radius: 99px; background: radial-gradient(circle, rgba(200, 240, 74, .3), transparent 65%); }
 .pr-result > * { position: relative; }
 .pr-result .k { font-size: 12.5px; font-weight: 700; opacity: .6; }
@@ -266,6 +268,7 @@ onBeforeUnmount(() => { handle?.cancel(); handle = null })
 
 @media (min-width: 768px) {
   .pr-wheel-wrap { max-width: 520px; }
+  .pr-result { scroll-margin-bottom: 16px; }
 }
 @media (min-width: 1100px) {
   .pr-grid { display: grid; grid-template-columns: minmax(360px, 1fr) minmax(0, 2fr); gap: 0 28px; align-items: start; }

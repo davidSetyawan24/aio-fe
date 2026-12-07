@@ -1,5 +1,6 @@
 import { mount } from '@vue/test-utils'
-import { runSpin } from '@/lib/wheelSpin.js'
+import { SPIN_MS_REDUCED, runSpin } from '@/lib/wheelSpin.js'
+import { segmentAt } from '@/lib/wheel.js'
 import PuterRodaWheel from '@/components/PuterRodaWheel.vue'
 import PuterRodaPage from './PuterRodaPage.vue'
 
@@ -231,6 +232,62 @@ describe('PuterRodaPage', () => {
     await flush()
     expect(handles[0].finish).toHaveBeenCalledTimes(1)
     expect(w.get('[data-test="winner"]').text()).toBe('B')
+    w.unmount()
+  })
+
+  it('paste pas lagi muter ditolak', async () => {
+    heldSpin()
+    const w = mk()
+    await three(w)
+    await w.get('[data-test="spin"]').trigger('click')
+    const ev = new Event('paste', { bubbles: true, cancelable: true })
+    ev.clipboardData = { getData: () => 'X\nY' }
+    w.get('[data-test="input"]').element.dispatchEvent(ev)
+    await flush()
+    expect(chips(w)).toHaveLength(3)
+    expect(ev.defaultPrevented).toBe(true)
+    expect(runSpin).toHaveBeenCalledTimes(1)
+    handles[0].end()
+    await flush()
+    w.unmount()
+  })
+
+  it('Enter pas IME nyusun (keyCode 229) nggak nambah & nggak dicegah', async () => {
+    const w = mk()
+    const el = w.get('[data-test="input"]')
+    el.element.value = 'Bakso'
+    const ev = new KeyboardEvent('keydown', { key: 'Enter', keyCode: 229, bubbles: true, cancelable: true })
+    el.element.dispatchEvent(ev)
+    await flush()
+    expect(chips(w)).toHaveLength(0)
+    expect(ev.defaultPrevented).toBe(false)
+    w.unmount()
+  })
+
+  it('gerak dikurangi → 1 putaran & durasi pendek', async () => {
+    const orig = window.matchMedia
+    window.matchMedia = (q) => ({ matches: q.includes('prefers-reduced-motion'), addEventListener() {}, removeEventListener() {} })
+    const w = mk()
+    await three(w)
+    await w.get('[data-test="spin"]').trigger('click')
+    await flush()
+    const arg = runSpin.mock.calls[0][0]
+    expect(arg.duration).toBe(SPIN_MS_REDUCED)
+    expect(arg.to - arg.from).toBeLessThan(720)
+    expect(Element.prototype.scrollIntoView).toHaveBeenCalledWith({ behavior: 'auto', block: 'nearest' })
+    w.unmount()
+    window.matchMedia = orig
+  })
+
+  it('jarum berhenti di potongan pemenang', async () => {
+    pick.index = 2
+    const w = mk()
+    await three(w)
+    await w.get('[data-test="spin"]').trigger('click')
+    await flush()
+    const wheel = w.getComponent(PuterRodaWheel)
+    expect(segmentAt(wheel.props('rotation'), 3)).toBe(2)
+    expect(w.get('[data-test="winner"]').text()).toBe('C')
     w.unmount()
   })
 })
