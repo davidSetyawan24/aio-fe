@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import PapanSkorBoard from './PapanSkorBoard.vue'
 import { addPoint, newMatch, swapSides } from '../lib/scoreboard'
 
-const wake = vi.hoisted(() => ({ start: vi.fn(), stop: vi.fn() }))
+const wake = vi.hoisted(() => ({ start: vi.fn(), stop: vi.fn(), ensure: vi.fn() }))
 vi.mock('../lib/wakeLock.js', () => ({ createWakeLock: () => wake }))
 
 const scored = (a, b) => {
@@ -26,6 +26,7 @@ beforeEach(() => {
   vi.setSystemTime(new Date('2026-12-07T10:00:00'))
   wake.start.mockClear()
   wake.stop.mockClear()
+  wake.ensure.mockClear()
 })
 afterEach(() => {
   wrappers.forEach((w) => w.unmount())
@@ -61,10 +62,30 @@ describe('PapanSkorBoard', () => {
     expect(w.emitted('change')).toHaveLength(2)
   })
 
-  it('ignores non-primary pointers', () => {
+  it('a second pointer within 600 ms is ignored (other half, non-primary), after that a non-primary one counts', () => {
     const w = board(newMatch('Andi', 'Budi'))
-    down(w, 'half-L', { isPrimary: false })
+    down(w, 'half-L')
+    down(w, 'half-R', { isPrimary: false })
+    expect(w.emitted('change')).toHaveLength(1)
+    vi.advanceTimersByTime(600)
+    down(w, 'half-R', { isPrimary: false })
+    expect(w.emitted('change')).toHaveLength(2)
+  })
+
+  it('ignores non-main mouse buttons', () => {
+    const w = board(newMatch('Andi', 'Budi'))
+    const ev = new Event('pointerdown', { bubbles: true })
+    Object.assign(ev, { button: 2, isPrimary: true })
+    t(w, 'half-L').element.dispatchEvent(ev)
     expect(w.emitted('change')).toBeUndefined()
+  })
+
+  it('an accepted tap re-arms the wake lock, a rejected one does not', () => {
+    const w = board(newMatch('Andi', 'Budi'))
+    down(w, 'half-L')
+    expect(wake.ensure).toHaveBeenCalledTimes(1)
+    down(w, 'half-R')
+    expect(wake.ensure).toHaveBeenCalledTimes(1)
   })
 
   it('does not score when the pointer lands on the minus button', () => {

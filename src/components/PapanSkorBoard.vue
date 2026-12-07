@@ -39,11 +39,12 @@ function dropFx(side, id) {
 }
 
 function onDown(side, e) {
-  if (!e.isPrimary) return
+  if (e.button !== undefined && e.button !== 0) return
   if (e.target?.closest?.('.ps-minus')) return
   const now = Date.now()
   if (!acceptTap(lastAt, now)) return
   lastAt = now
+  wake.ensure()
   emit('change', addPoint(props.match, teamAt(props.match, side)))
   if (reduced.value) return
   const rect = e.currentTarget.getBoundingClientRect()
@@ -191,10 +192,10 @@ onBeforeUnmount(() => {
   display: grid; place-items: center; font-size: 24px; cursor: pointer; z-index: 2; padding: 0;
   transition: transform .25s var(--spring), opacity .25s;
 }
-.ps-half[data-side='L'] .ps-minus { left: 14px; }
-.ps-half[data-side='R'] .ps-minus { right: 14px; }
+.ps-half[data-side='L'] .ps-minus { left: max(14px, env(safe-area-inset-left)); }
+.ps-half[data-side='R'] .ps-minus { right: max(14px, env(safe-area-inset-right)); }
 @media (orientation: portrait) {
-  .ps-half[data-side='L'] .ps-minus, .ps-half[data-side='R'] .ps-minus { left: auto; right: 14px; }
+  .ps-half[data-side='L'] .ps-minus, .ps-half[data-side='R'] .ps-minus { left: auto; right: max(14px, env(safe-area-inset-right)); }
   .ps-half[data-side='R'] .ps-minus { top: 12px; }
 }
 .ps-a .ps-minus { background: rgba(255, 255, 255, .12); color: #F3F2EE; }

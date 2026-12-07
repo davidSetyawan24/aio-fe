@@ -84,6 +84,30 @@ describe('PapanSkorPage', () => {
     w.unmount()
   })
 
+  it('Mulai & Lanjutin nge-blur elemen yang fokus', async () => {
+    const focused = { el: null }
+    Object.defineProperty(document, 'activeElement', { get: () => focused.el, configurable: true })
+    try {
+      const w = mk()
+      const btn = w.get('[data-test="start"]').element
+      const blur = vi.spyOn(btn, 'blur')
+      focused.el = btn
+      await w.get('[data-test="start"]').trigger('click')
+      expect(blur).toHaveBeenCalledTimes(1)
+      w.unmount()
+      saveMatch(scored(5, 4))
+      const w2 = mk()
+      const r = w2.get('[data-test="resume"]').element
+      const blur2 = vi.spyOn(r, 'blur')
+      focused.el = r
+      await w2.get('[data-test="resume"]').trigger('click')
+      expect(blur2).toHaveBeenCalledTimes(1)
+      w2.unmount()
+    } finally {
+      delete document.activeElement
+    }
+  })
+
   it('board change → prop ke-update & kesimpen', async () => {
     const w = mk()
     await w.get('[data-test="start"]').trigger('click')

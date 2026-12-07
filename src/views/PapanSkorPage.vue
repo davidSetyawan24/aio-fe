@@ -15,7 +15,7 @@
                   <div class="ps-t b"><b data-test="live-score-b">{{ match.b.score }}</b><span data-test="live-name-b">{{ displayName(match, 'b') }}</span></div>
                 </div>
                 <div class="ps-go">
-                  <button class="ps-pill sm" data-test="resume" @click="open = true">Lanjutin<span class="ic"><PhPlay :size="16" weight="bold" /></span></button>
+                  <button class="ps-pill sm" data-test="resume" @click="resume">Lanjutin<span class="ic"><PhPlay :size="16" weight="bold" /></span></button>
                   <button class="ps-pill sm ghost" data-test="drop" @click="drop">Buang<span class="ic"><PhTrash :size="16" /></span></button>
                 </div>
               </div>
@@ -88,10 +88,17 @@ function onEnterB(e) {
   e.preventDefault()
   inputB.value?.blur()
 }
+function openBoard() {
+  document.activeElement?.blur?.()
+  open.value = true
+}
+function resume() {
+  openBoard()
+}
 function start() {
   match.value = newMatch(nameA.value, nameB.value)
   saveMatch(match.value)
-  open.value = true
+  openBoard()
 }
 function drop() {
   clearMatch()
@@ -144,6 +151,7 @@ onIonViewWillLeave(() => { open.value = false })
 .ps-k { display: flex; align-items: center; gap: 7px; font-size: 12.5px; font-weight: 700; opacity: .65; }
 .ps-k i { width: 7px; height: 7px; border-radius: 9px; background: var(--lime); animation: ps-blink 1.6s infinite; }
 @keyframes ps-blink { 50% { opacity: .25; } }
+@media (prefers-reduced-motion: reduce) { .ps-k i { animation: none; } }
 .ps-vs { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 12px; margin-top: 12px; }
 .ps-t { min-width: 0; }
 .ps-t:last-child { text-align: right; }

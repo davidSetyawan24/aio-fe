@@ -91,4 +91,74 @@ describe('createWakeLock', () => {
     await tick()
     expect(request).toHaveBeenCalledTimes(1)
   })
+
+  it('ensure: aktif tanpa sentinel -> request', async () => {
+    const request = vi.fn()
+      .mockRejectedValueOnce(new Error('no'))
+      .mockResolvedValue({ release: vi.fn(() => Promise.resolve()) })
+    const nav = { wakeLock: { request } }
+    const wl = createWakeLock({ nav, doc: fakeDoc() })
+    await wl.start()
+    wl.ensure()
+    await tick()
+    expect(request).toHaveBeenCalledTimes(2)
+  })
+
+  it('ensure: sentinel masih dipegang -> nggak request', async () => {
+    const { nav, request } = fakeNav()
+    const wl = createWakeLock({ nav, doc: fakeDoc() })
+    await wl.start()
+    wl.ensure()
+    await tick()
+    expect(request).toHaveBeenCalledTimes(1)
+  })
+
+  it('ensure: sentinel udah dilepas browser (released) -> request lagi', async () => {
+    const request = vi.fn(() => Promise.resolve({ released: true, release: vi.fn(() => Promise.resolve()) }))
+    const wl = createWakeLock({ nav: { wakeLock: { request } }, doc: fakeDoc() })
+    await wl.start()
+    wl.ensure()
+    await tick()
+    expect(request).toHaveBeenCalledTimes(2)
+  })
+
+  it('ensure: abis event release -> request lagi', async () => {
+    const sentinels = []
+    const request = vi.fn(() => {
+      const s = new EventTarget()
+      s.release = vi.fn(() => Promise.resolve())
+      sentinels.push(s)
+      return Promise.resolve(s)
+    })
+    const wl = createWakeLock({ nav: { wakeLock: { request } }, doc: fakeDoc() })
+    await wl.start()
+    wl.ensure()
+    expect(request).toHaveBeenCalledTimes(1)
+    sentinels[0].dispatchEvent(new Event('release'))
+    wl.ensure()
+    await tick()
+    expect(request).toHaveBeenCalledTimes(2)
+  })
+
+  it('ensure: abis stop -> nggak request', async () => {
+    const { nav, request } = fakeNav()
+    const wl = createWakeLock({ nav, doc: fakeDoc() })
+    await wl.start()
+    wl.stop()
+    wl.ensure()
+    await tick()
+    expect(request).toHaveBeenCalledTimes(1)
+  })
+
+  it('ensure: request lagi jalan -> nggak dobel', async () => {
+    let resolve
+    const request = vi.fn(() => new Promise((r) => { resolve = r }))
+    const wl = createWakeLock({ nav: { wakeLock: { request } }, doc: fakeDoc() })
+    const p = wl.start()
+    wl.ensure()
+    wl.ensure()
+    expect(request).toHaveBeenCalledTimes(1)
+    resolve({ release: vi.fn(() => Promise.resolve()) })
+    await p
+  })
 })
