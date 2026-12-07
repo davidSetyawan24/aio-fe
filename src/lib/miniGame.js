@@ -33,9 +33,23 @@ export function emptyData() {
   return { v: 1, best: { tumpuk: 0, tangkep: 0, cocokin: 0, gabung: 0 }, pecahinTotal: 0, gabung: null }
 }
 
-// Task 9 yang ngisi: validasi simpanan papan Gabung.
-export function parseGabungSave() {
-  return null
+// Simpanan papan Gabung: 4x4, isi 0 atau pangkat 2 >= 2, skor bulat >= 0, minimal satu kotak isi.
+const isTile = (v) => Number.isInteger(v) && v >= 2 && (v & (v - 1)) === 0
+export function parseGabungSave(x) {
+  if (!x || typeof x !== 'object') return null
+  const { board, score } = x
+  if (!Array.isArray(board) || board.length !== 4) return null
+  let filled = 0
+  for (const row of board) {
+    if (!Array.isArray(row) || row.length !== 4) return null
+    for (const v of row) {
+      if (v === 0) continue
+      if (!isTile(v)) return null
+      filled += 1
+    }
+  }
+  if (!filled || !Number.isInteger(score) || score < 0) return null
+  return { board: board.map((r) => [...r]), score }
 }
 
 const num = (n) => (Number.isInteger(n) && n >= 0 ? n : 0)
