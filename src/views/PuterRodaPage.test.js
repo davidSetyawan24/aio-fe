@@ -1,9 +1,11 @@
 import { mount } from '@vue/test-utils'
 import { runSpin } from '@/lib/wheelSpin.js'
+import PuterRodaWheel from '@/components/PuterRodaWheel.vue'
 import PuterRodaPage from './PuterRodaPage.vue'
 
 const ionRouter = vi.hoisted(() => ({ canGoBack: () => true, back: vi.fn(), navigate: vi.fn(), push: vi.fn() }))
-vi.mock('@ionic/vue', async (importOriginal) => ({ ...(await importOriginal()), useIonRouter: () => ionRouter }))
+const leave = vi.hoisted(() => ({ cb: null }))
+vi.mock('@ionic/vue', async (importOriginal) => ({ ...(await importOriginal()), useIonRouter: () => ionRouter, onIonViewWillLeave: (cb) => { leave.cb = cb } }))
 const pick = vi.hoisted(() => ({ index: 1 }))
 vi.mock('@/lib/wheel.js', async (importOriginal) => ({ ...(await importOriginal()), randomIndex: () => pick.index }))
 vi.mock('@/lib/wheelSpin.js', async (importOriginal) => ({ ...(await importOriginal()), runSpin: vi.fn() }))
@@ -38,6 +40,7 @@ const label = (w) => w.get('[data-test="count"]').text()
 
 beforeEach(() => {
   handles = []
+  leave.cb = null
   pick.index = 1
   runSpin.mockReset()
   instantSpin()
@@ -179,5 +182,55 @@ describe('PuterRodaPage', () => {
     await w.get('[data-test="spin"]').trigger('click')
     w.unmount()
     expect(handles[0].cancel).toHaveBeenCalled()
+  })
+
+  it('Hapus semua pas hasil tampil → hasil hilang', async () => {
+    const w = mk()
+    await three(w)
+    await w.get('[data-test="spin"]').trigger('click')
+    await flush()
+    expect(w.find('[data-test="result"]').exists()).toBe(true)
+    await w.get('[data-test="clear"]').trigger('click')
+    expect(w.find('[data-test="result"]').exists()).toBe(false)
+    expect(w.find('[data-test="winner"]').exists()).toBe(false)
+    w.unmount()
+  })
+
+  it('Buang & puter lagi dipencet 2x cepat → runSpin total 2x', async () => {
+    const w = mk()
+    await three(w)
+    await w.get('[data-test="spin"]').trigger('click')
+    await flush()
+    heldSpin()
+    const drop = w.get('[data-test="drop"]')
+    await drop.trigger('click')
+    await drop.trigger('click')
+    expect(runSpin).toHaveBeenCalledTimes(2)
+    expect(chips(w).filter((c) => c.classes().includes('out'))).toHaveLength(1)
+    w.unmount()
+  })
+
+  it('tap tengah roda pas muter → runSpin tetap sekali', async () => {
+    heldSpin()
+    const w = mk()
+    await three(w)
+    await w.get('[data-test="spin"]').trigger('click')
+    w.findComponent(PuterRodaWheel).vm.$emit('spin')
+    await flush()
+    expect(runSpin).toHaveBeenCalledTimes(1)
+    w.unmount()
+  })
+
+  it('pindah halaman pas muter → finish dipanggil, pemenang muncul', async () => {
+    heldSpin()
+    const w = mk()
+    await three(w)
+    await w.get('[data-test="spin"]').trigger('click')
+    expect(w.find('[data-test="result"]').exists()).toBe(false)
+    leave.cb()
+    await flush()
+    expect(handles[0].finish).toHaveBeenCalledTimes(1)
+    expect(w.get('[data-test="winner"]').text()).toBe('B')
+    w.unmount()
   })
 })
