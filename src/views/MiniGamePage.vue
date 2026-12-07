@@ -62,7 +62,7 @@ onIonViewWillLeave(() => { openKey.value = null })
 <style scoped>
 .mg-page { padding-bottom: 16px; }
 .mg-page:not(.wide) { max-width: 620px; }
-.mg-games { display: grid; gap: 12px; }
+.mg-games { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr)); gap: 12px; }
 .mg-card { display: flex; align-items: center; gap: 14px; width: 100%; text-align: left; border: 0; cursor: pointer; font: inherit; color: var(--text); background: var(--card); border-radius: 25px; box-shadow: var(--inner-hi), var(--lift); padding: 14px 16px 14px 14px; transition: transform .2s var(--spring); }
 .mg-card:active { transform: scale(.98); }
 .mg-card.soon { opacity: .55; cursor: default; }
@@ -78,10 +78,4 @@ onIonViewWillLeave(() => { openKey.value = null })
 .mg-go { flex-shrink: 0; width: 38px; height: 38px; border-radius: 99px; background: var(--ink); color: var(--lime); display: grid; place-items: center; }
 .mg-soon { flex-shrink: 0; font-size: 12px; font-weight: 700; color: var(--muted); }
 
-@media (min-width: 700px) {
-  .mg-games { grid-template-columns: 1fr 1fr; }
-}
-@media (min-width: 1100px) {
-  .mg-games { grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); }
-}
 </style>
