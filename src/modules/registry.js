@@ -29,6 +29,7 @@ export const modules = [
   // 15/11: tab "To-do" diganti "Agenda"; to-do nanti tinggal di dalem Agenda (bukan modul sendiri).
   { key: 'agenda', label: 'Agenda', emoji: '📅', tint: '#F3E1FF', category: 'produktivitas', status: 'ready', tab: 2, icon: PhCalendarBlank },
   { key: 'catatan', label: 'Catatan', emoji: '📝', tint: '#FFE0E6', category: 'produktivitas', status: 'soon' },
+  { key: 'puter-roda', label: 'Puter roda', emoji: '🎡', tint: '#F3E1FF', category: 'produktivitas', status: 'ready' },
   // 14/11 malem: kalender pribadi, detailnya dibahas nanti.
   // 19/11: timbangan Zepp (upload gambar / isi manual), rata-rata 7 hari, target, grafik.
   { key: 'badan', label: 'Badan', emoji: '⚖️', tint: '#E4F7C4', category: 'kesehatan', status: 'ready' },

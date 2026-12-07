@@ -24,6 +24,7 @@ import PersonalPage from '@/views/PersonalPage.vue'
 import PersonalSubPage from '@/views/PersonalSubPage.vue'
 import InvoicePage from '@/views/InvoicePage.vue'
 import KalkulatorMarginPage from '@/views/KalkulatorMarginPage.vue'
+import PuterRodaPage from '@/views/PuterRodaPage.vue'
 import InvoiceDetailPage from '@/views/InvoiceDetailPage.vue'
 import InvoiceSettingsPage from '@/views/InvoiceSettingsPage.vue'
 import InvoiceFormPage from '@/views/InvoiceFormPage.vue'
@@ -56,7 +57,7 @@ const routes = [
     children: buildTabRoutes({
       ComingSoon, MenuPage, ProfilePage, ChangePasswordPage, DevicePage, NotificationsPage, NotificationSettingsPage, WalletPage, WalletFormPage,
       CategoryPage, CategoryFormPage, DuitPage, ExpenseFormPage, BudgetPage, SplitBillPage, SplitBillDetailPage, SplitBillFormPage, AgendaPage, AgendaFormPage, BayarRutinPage, BayarRutinFormPage, UangPage, InvoicePage, InvoiceDetailPage, InvoiceSettingsPage, InvoiceFormPage, HomePage, PersonalPage, PersonalSubPage, CctvPage, BadanPage, BadanSubPage,
-      GymPage, GymLivePage, GymSummaryPage, GymHistoryPage, GymSessionPage, GymChartPage, GymProgramPage, AiChatPage, KalkulatorMarginPage,
+      GymPage, GymLivePage, GymSummaryPage, GymHistoryPage, GymSessionPage, GymChartPage, GymProgramPage, AiChatPage, KalkulatorMarginPage, PuterRodaPage,
     }),
   },
   { path: '/:pathMatch(.*)*', redirect: '/tabs/home' },
