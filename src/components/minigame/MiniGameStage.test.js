@@ -155,16 +155,23 @@ describe('MiniGameStage', () => {
   })
 
   it('header exit stays usable while result buttons are locked', async () => {
-    const w = stage({ result })
+    vi.useFakeTimers()
+    const w = stage({ result: null })
+    await w.setProps({ result })
+    expect(t(w, 'mg-again').element.closest('.mg-btns').classList.contains('mg-locked')).toBe(true)
     await t(w, 'mg-exit').trigger('click')
     expect(w.emitted('exit')).toHaveLength(1)
+    vi.useRealTimers()
   })
 
   it('unmount within the lock window leaves no error', async () => {
     vi.useFakeTimers()
-    const w = stage({ result })
+    const w = stage({ result: null })
+    await w.setProps({ result })
+    expect(vi.getTimerCount()).toBe(1)
     w.unmount()
     wrappers = wrappers.filter((x) => x !== w)
+    expect(vi.getTimerCount()).toBe(0)
     expect(() => vi.advanceTimersByTime(1000)).not.toThrow()
     vi.useRealTimers()
   })
