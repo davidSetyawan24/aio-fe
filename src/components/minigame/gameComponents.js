@@ -4,4 +4,5 @@ import { defineAsyncComponent } from 'vue'
 export const gameComponents = {
   tumpuk: defineAsyncComponent(() => import('./TumpukGame.vue')),
   tangkep: defineAsyncComponent(() => import('./TangkepGame.vue')),
+  cocokin: defineAsyncComponent(() => import('./CocokinGame.vue')),
 }
