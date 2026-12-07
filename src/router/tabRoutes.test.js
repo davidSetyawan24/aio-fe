@@ -33,6 +33,8 @@ const badanSubStub = { render: () => null }
 const marginStub = { render: () => null }
 const rodaStub = { render: () => null }
 const parkirStub = { render: () => null }
+const wifiStub = { render: () => null }
+const wifiFormStub = { render: () => null }
 const skorStub = { render: () => null }
 const miniGameStub = { render: () => null }
 const gymStubs = Object.fromEntries(['GymPage', 'GymLivePage', 'GymSummaryPage', 'GymHistoryPage', 'GymSessionPage', 'GymChartPage', 'GymProgramPage', 'AiChatPage'].map((k) => [k, { render: () => null }]))
@@ -42,7 +44,7 @@ const routes = buildTabRoutes({
   CategoryPage: categoryStub, CategoryFormPage: categoryFormStub, DuitPage: duitStub, ExpenseFormPage: expenseFormStub,
   BudgetPage: budgetStub, SplitBillPage: splitStub, SplitBillDetailPage: splitDetailStub, SplitBillFormPage: splitFormStub, AgendaPage: agendaStub, AgendaFormPage: agendaFormStub,
   BayarRutinPage: billsStub, BayarRutinFormPage: billFormStub, UangPage: uangStub,
-  InvoicePage: invoiceStub, InvoiceDetailPage: invoiceDetailStub, InvoiceSettingsPage: invoiceSettingsStub, InvoiceFormPage: invoiceFormStub, HomePage: homeStub, PersonalPage: personalStub, PersonalSubPage: personalSubStub, CctvPage: cctvStub, BadanSubPage: badanSubStub, KalkulatorMarginPage: marginStub, PuterRodaPage: rodaStub, IngetParkirPage: parkirStub, PapanSkorPage: skorStub, MiniGamePage: miniGameStub, ...gymStubs,
+  InvoicePage: invoiceStub, InvoiceDetailPage: invoiceDetailStub, InvoiceSettingsPage: invoiceSettingsStub, InvoiceFormPage: invoiceFormStub, HomePage: homeStub, PersonalPage: personalStub, PersonalSubPage: personalSubStub, CctvPage: cctvStub, BadanSubPage: badanSubStub, KalkulatorMarginPage: marginStub, PuterRodaPage: rodaStub, IngetParkirPage: parkirStub, WifiPage: wifiStub, WifiFormPage: wifiFormStub, PapanSkorPage: skorStub, MiniGamePage: miniGameStub, ...gymStubs,
 })
 const find = (path) => routes.find((r) => r.path === path)
 
@@ -64,6 +66,12 @@ describe('buildTabRoutes', () => {
 
   it('opens Inget parkir on its own page', () => {
     expect(find('menu/inget-parkir').component).toBe(parkirStub)
+  })
+
+  it('opens WiFi with its list and form routes', () => {
+    expect(find('menu/wifi').component).toBe(wifiStub)
+    expect(find('menu/wifi/tambah').component).toBe(wifiFormStub)
+    expect(find('menu/wifi/:id').component).toBe(wifiFormStub)
   })
 
   it('opens Puter roda on its own page', () => {

@@ -5,9 +5,9 @@ const OLD_LINKS = { tagihan: '/tabs/menu/bayar-rutin', duit: '/tabs/uang', todo:
 
 /** Rute anak /tabs/ dari daftar modul. Komponen dioper biar file ini gampang dites. */
 export function buildTabRoutes(pages) {
-  const { ComingSoon, MenuPage, ProfilePage, ChangePasswordPage, DevicePage, NotificationsPage, NotificationSettingsPage, WalletPage, WalletFormPage, CategoryPage, CategoryFormPage, DuitPage, ExpenseFormPage, BudgetPage, SplitBillPage, SplitBillDetailPage, SplitBillFormPage, AgendaPage, AgendaFormPage, BayarRutinPage, BayarRutinFormPage, UangPage, InvoicePage, InvoiceDetailPage, InvoiceSettingsPage, InvoiceFormPage, HomePage, PersonalPage, PersonalSubPage, CctvPage, BadanPage, BadanSubPage, GymPage, GymLivePage, GymSummaryPage, GymHistoryPage, GymSessionPage, GymChartPage, GymProgramPage, AiChatPage, KalkulatorMarginPage, PuterRodaPage, IngetParkirPage, PapanSkorPage, MiniGamePage } = pages
+  const { ComingSoon, MenuPage, ProfilePage, ChangePasswordPage, DevicePage, NotificationsPage, NotificationSettingsPage, WalletPage, WalletFormPage, CategoryPage, CategoryFormPage, DuitPage, ExpenseFormPage, BudgetPage, SplitBillPage, SplitBillDetailPage, SplitBillFormPage, AgendaPage, AgendaFormPage, BayarRutinPage, BayarRutinFormPage, UangPage, InvoicePage, InvoiceDetailPage, InvoiceSettingsPage, InvoiceFormPage, HomePage, PersonalPage, PersonalSubPage, CctvPage, BadanPage, BadanSubPage, GymPage, GymLivePage, GymSummaryPage, GymHistoryPage, GymSessionPage, GymChartPage, GymProgramPage, AiChatPage, KalkulatorMarginPage, PuterRodaPage, IngetParkirPage, PapanSkorPage, MiniGamePage, WifiPage, WifiFormPage } = pages
   // Modul yang udah jadi pakai halamannya sendiri; sisanya halaman "Segera".
-  const ready = { uang: UangPage, duit: DuitPage, budget: BudgetPage, kartu: WalletPage, kategori: CategoryPage, 'split-bill': SplitBillPage, agenda: AgendaPage, 'bayar-rutin': BayarRutinPage, invoice: InvoicePage, 'data-pribadi': PersonalPage, cctv: CctvPage, badan: BadanPage, gym: GymPage, 'kalkulator-margin': KalkulatorMarginPage, 'puter-roda': PuterRodaPage, 'inget-parkir': IngetParkirPage, 'papan-skor': PapanSkorPage, 'mini-game': MiniGamePage }
+  const ready = { uang: UangPage, duit: DuitPage, budget: BudgetPage, kartu: WalletPage, kategori: CategoryPage, 'split-bill': SplitBillPage, agenda: AgendaPage, 'bayar-rutin': BayarRutinPage, invoice: InvoicePage, 'data-pribadi': PersonalPage, cctv: CctvPage, badan: BadanPage, gym: GymPage, 'kalkulator-margin': KalkulatorMarginPage, 'puter-roda': PuterRodaPage, 'inget-parkir': IngetParkirPage, 'papan-skor': PapanSkorPage, 'mini-game': MiniGamePage, wifi: WifiPage }
   const moduleRoutes = modules.map((m) => {
     const path = modulePath(m).replace('/tabs/', '')
     if (ready[m.key]) return { path, component: ready[m.key] }
@@ -23,6 +23,8 @@ export function buildTabRoutes(pages) {
     { path: 'profil/device/:id', component: DevicePage },
     { path: 'menu/kartu/tambah', component: WalletFormPage },
     { path: 'menu/kartu/:id', component: WalletFormPage },
+    { path: 'menu/wifi/tambah', component: WifiFormPage },
+    { path: 'menu/wifi/:id', component: WifiFormPage },
     { path: 'menu/duit/catat', component: ExpenseFormPage },
     { path: 'menu/duit/:id', component: ExpenseFormPage },
     { path: 'menu/kategori/tambah', component: CategoryFormPage },

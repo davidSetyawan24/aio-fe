@@ -26,6 +26,8 @@ import InvoicePage from '@/views/InvoicePage.vue'
 import KalkulatorMarginPage from '@/views/KalkulatorMarginPage.vue'
 import PuterRodaPage from '@/views/PuterRodaPage.vue'
 import IngetParkirPage from '@/views/IngetParkirPage.vue'
+import WifiPage from '@/views/WifiPage.vue'
+import WifiFormPage from '@/views/WifiFormPage.vue'
 import PapanSkorPage from '@/views/PapanSkorPage.vue'
 import InvoiceDetailPage from '@/views/InvoiceDetailPage.vue'
 import InvoiceSettingsPage from '@/views/InvoiceSettingsPage.vue'
@@ -59,7 +61,7 @@ const routes = [
     children: buildTabRoutes({
       ComingSoon, MenuPage, ProfilePage, ChangePasswordPage, DevicePage, NotificationsPage, NotificationSettingsPage, WalletPage, WalletFormPage,
       CategoryPage, CategoryFormPage, DuitPage, ExpenseFormPage, BudgetPage, SplitBillPage, SplitBillDetailPage, SplitBillFormPage, AgendaPage, AgendaFormPage, BayarRutinPage, BayarRutinFormPage, UangPage, InvoicePage, InvoiceDetailPage, InvoiceSettingsPage, InvoiceFormPage, HomePage, PersonalPage, PersonalSubPage, CctvPage, BadanPage, BadanSubPage,
-      GymPage, GymLivePage, GymSummaryPage, GymHistoryPage, GymSessionPage, GymChartPage, GymProgramPage, AiChatPage, KalkulatorMarginPage, PuterRodaPage, IngetParkirPage, PapanSkorPage,
+      GymPage, GymLivePage, GymSummaryPage, GymHistoryPage, GymSessionPage, GymChartPage, GymProgramPage, AiChatPage, KalkulatorMarginPage, PuterRodaPage, IngetParkirPage, PapanSkorPage, WifiPage, WifiFormPage,
       // lazy: isi game nggak ikut bundle utama
       MiniGamePage: () => import('@/views/MiniGamePage.vue'),
     }),

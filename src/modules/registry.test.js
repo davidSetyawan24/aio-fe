@@ -17,8 +17,8 @@ describe('module registry', () => {
   })
 
   it('has the agreed modules, Duit, Atur budget, Kartu & Rekening and Kategori ready', () => {
-    expect(modules.map((m) => m.label)).toEqual(['Uang', 'Duit', 'Atur budget', 'Kartu & Rekening', 'Kategori', 'Bayar Rutin', 'Invoice', 'Split bill', 'Kalkulator margin', 'Agenda', 'Catatan', 'Inget parkir', 'Puter roda', 'Badan', 'Gym', 'Papan skor', 'Data Pribadi', 'CCTV', 'Kalender Dia', 'Mini game'])
-    expect(modules.filter((m) => m.status === 'ready').map((m) => m.key)).toEqual(['uang', 'duit', 'budget', 'kartu', 'kategori', 'bayar-rutin', 'invoice', 'split-bill', 'kalkulator-margin', 'agenda', 'inget-parkir', 'puter-roda', 'badan', 'gym', 'papan-skor', 'data-pribadi', 'cctv', 'mini-game'])
+    expect(modules.map((m) => m.label)).toEqual(['Uang', 'Duit', 'Atur budget', 'Kartu & Rekening', 'Kategori', 'Bayar Rutin', 'Invoice', 'Split bill', 'Kalkulator margin', 'Agenda', 'Catatan', 'Inget parkir', 'Puter roda', 'Badan', 'Gym', 'Papan skor', 'Data Pribadi', 'WiFi', 'CCTV', 'Kalender Dia', 'Mini game'])
+    expect(modules.filter((m) => m.status === 'ready').map((m) => m.key)).toEqual(['uang', 'duit', 'budget', 'kartu', 'kategori', 'bayar-rutin', 'invoice', 'split-bill', 'kalkulator-margin', 'agenda', 'inget-parkir', 'puter-roda', 'badan', 'gym', 'papan-skor', 'data-pribadi', 'wifi', 'cctv', 'mini-game'])
     expect(modulePath(modules.find((m) => m.key === 'budget'))).toBe('/tabs/menu/budget')
     expect(modulePath(modules.find((m) => m.key === 'kategori'))).toBe('/tabs/menu/kategori')
     expect(modulePath(modules.find((m) => m.key === 'kalkulator-margin'))).toBe('/tabs/menu/kalkulator-margin')
@@ -32,7 +32,7 @@ describe('module registry', () => {
     expect(groups[0].modules.map((m) => m.label)).toEqual(['Uang', 'Duit', 'Atur budget', 'Kartu & Rekening', 'Kategori', 'Bayar Rutin', 'Invoice', 'Split bill', 'Kalkulator margin'])
     expect(groups[1].modules.map((m) => m.label)).toEqual(['Agenda', 'Catatan', 'Inget parkir', 'Puter roda'])
     expect(groups[2].modules.map((m) => m.label)).toEqual(['Badan', 'Gym', 'Papan skor'])
-    expect(groups[3].modules.map((m) => m.label)).toEqual(['Data Pribadi', 'CCTV', 'Kalender Dia'])
+    expect(groups[3].modules.map((m) => m.label)).toEqual(['Data Pribadi', 'WiFi', 'CCTV', 'Kalender Dia'])
     expect(groups[4].modules.map((m) => m.label)).toEqual(['Mini game'])
     expect(categories.map((c) => c.key)).toEqual(['keuangan', 'produktivitas', 'kesehatan', 'pribadi', 'hiburan'])
   })
