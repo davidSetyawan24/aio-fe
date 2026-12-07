@@ -30,6 +30,8 @@ export const modules = [
   // 15/11: tab "To-do" diganti "Agenda"; to-do nanti tinggal di dalem Agenda (bukan modul sendiri).
   { key: 'agenda', label: 'Agenda', emoji: '📅', tint: '#F3E1FF', category: 'produktivitas', status: 'ready', tab: 2, icon: PhCalendarBlank },
   { key: 'catatan', label: 'Catatan', emoji: '📝', tint: '#FFE0E6', category: 'produktivitas', status: 'soon' },
+  // 07/12: satu catatan teks posisi parkir, disimpen di server (nongol di semua device + kartu Beranda).
+  { key: 'inget-parkir', label: 'Inget parkir', emoji: '🅿️', tint: '#DCEBFF', category: 'produktivitas', status: 'ready' },
   { key: 'puter-roda', label: 'Puter roda', emoji: '🎡', tint: '#F3E1FF', category: 'produktivitas', status: 'ready' },
   // 14/11 malem: kalender pribadi, detailnya dibahas nanti.
   // 19/11: timbangan Zepp (upload gambar / isi manual), rata-rata 7 hari, target, grafik.

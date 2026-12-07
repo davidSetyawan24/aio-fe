@@ -32,6 +32,7 @@ const cctvStub = { render: () => null }
 const badanSubStub = { render: () => null }
 const marginStub = { render: () => null }
 const rodaStub = { render: () => null }
+const parkirStub = { render: () => null }
 const skorStub = { render: () => null }
 const miniGameStub = { render: () => null }
 const gymStubs = Object.fromEntries(['GymPage', 'GymLivePage', 'GymSummaryPage', 'GymHistoryPage', 'GymSessionPage', 'GymChartPage', 'GymProgramPage', 'AiChatPage'].map((k) => [k, { render: () => null }]))
@@ -41,7 +42,7 @@ const routes = buildTabRoutes({
   CategoryPage: categoryStub, CategoryFormPage: categoryFormStub, DuitPage: duitStub, ExpenseFormPage: expenseFormStub,
   BudgetPage: budgetStub, SplitBillPage: splitStub, SplitBillDetailPage: splitDetailStub, SplitBillFormPage: splitFormStub, AgendaPage: agendaStub, AgendaFormPage: agendaFormStub,
   BayarRutinPage: billsStub, BayarRutinFormPage: billFormStub, UangPage: uangStub,
-  InvoicePage: invoiceStub, InvoiceDetailPage: invoiceDetailStub, InvoiceSettingsPage: invoiceSettingsStub, InvoiceFormPage: invoiceFormStub, HomePage: homeStub, PersonalPage: personalStub, PersonalSubPage: personalSubStub, CctvPage: cctvStub, BadanSubPage: badanSubStub, KalkulatorMarginPage: marginStub, PuterRodaPage: rodaStub, PapanSkorPage: skorStub, MiniGamePage: miniGameStub, ...gymStubs,
+  InvoicePage: invoiceStub, InvoiceDetailPage: invoiceDetailStub, InvoiceSettingsPage: invoiceSettingsStub, InvoiceFormPage: invoiceFormStub, HomePage: homeStub, PersonalPage: personalStub, PersonalSubPage: personalSubStub, CctvPage: cctvStub, BadanSubPage: badanSubStub, KalkulatorMarginPage: marginStub, PuterRodaPage: rodaStub, IngetParkirPage: parkirStub, PapanSkorPage: skorStub, MiniGamePage: miniGameStub, ...gymStubs,
 })
 const find = (path) => routes.find((r) => r.path === path)
 
@@ -59,6 +60,10 @@ describe('buildTabRoutes', () => {
 
   it('opens Kalkulator margin on its own page', () => {
     expect(find('menu/kalkulator-margin').component).toBe(marginStub)
+  })
+
+  it('opens Inget parkir on its own page', () => {
+    expect(find('menu/inget-parkir').component).toBe(parkirStub)
   })
 
   it('opens Puter roda on its own page', () => {
