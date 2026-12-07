@@ -283,4 +283,14 @@ describe('HomeWeather', () => {
     await flushPromises()
     expect(w.get('[data-test="hw-line2"]').text()).toBe('Bakal hujan jam 19–20')
   })
+
+  it('cache stale + GPS nunggu: "Lagi ngecek cuaca…"; abis gagal baru "belum bisa muat ulang"', async () => {
+    setup(cacheObj({ fetchedAt: NOW.getTime() - 60 * 60_000 }))
+    geoImpl = () => {}
+    const w = await mountIt()
+    expect(w.get('[data-test="hw-small"]').text()).toBe('Lagi ngecek cuaca…')
+    await vi.advanceTimersByTimeAsync(10000)
+    await flushPromises()
+    expect(w.get('[data-test="hw-small"]').text()).toBe('Diperbarui 13.05 · belum bisa muat ulang')
+  })
 })

@@ -86,7 +86,7 @@ async function run(force, { skipAsk = false, quiet = false } = {}) {
     const early = cacheState(usable, Date.now(), wib.date, null, null)
     if (early !== 'none') show(usable, early === 'fresh' ? 'ready' : 'stale')
     else if (!quiet) { data.value = null; status.value = 'loading' }
-    if (data.value && force) refreshing.value = true
+    if (data.value && (force || early !== 'fresh')) refreshing.value = true
 
     const fallback = (lat, lon) => {
       const st = cacheState(usable, Date.now(), wib.date, lat, lon)
