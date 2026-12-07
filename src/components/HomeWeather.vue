@@ -24,8 +24,8 @@
       <div class="hw-2">Nyalain izin lokasi di Pengaturan</div>
     </template>
     <template v-else-if="status === 'error'">
-      <div class="hw-1">Cuaca lagi nggak bisa dimuat</div>
-      <div class="hw-2">Tap buat coba lagi</div>
+      <div class="hw-s" data-test="hw-error">Cuaca lagi nggak bisa dimuat</div>
+      <div class="hw-s hw-s2">Tap buat coba lagi</div>
     </template>
     <div v-else class="hw-s" data-test="hw-small">Lagi ngecek cuaca…</div>
   </div>
@@ -81,17 +81,23 @@ async function run(force, { skipAsk = false, quiet = false } = {}) {
     if (!skipAsk && perm !== 'granted' && !cache?.everOk) { status.value = 'ask'; return }
     const wib = wibNow()
     nowHour.value = Math.floor(wib.minutes / 60)
-    if (data.value) refreshing.value = true
-    else if (!quiet) status.value = 'loading'
+
+    // Cache yang masih berlaku langsung ditampilin, nggak nunggu GPS.
+    const early = cacheState(usable, Date.now(), wib.date, null, null)
+    if (early !== 'none') show(usable, early === 'fresh' ? 'ready' : 'stale')
+    else if (!quiet) { data.value = null; status.value = 'loading' }
+    if (data.value && force) refreshing.value = true
 
     const fallback = (lat, lon) => {
       const st = cacheState(usable, Date.now(), wib.date, lat, lon)
-      if (st === 'none') { data.value = null; status.value = 'error' } else show(usable, 'stale')
+      if (st === 'none') { data.value = null; status.value = 'error' }
+      else show(usable, st === 'fresh' && !force ? 'ready' : 'stale')
     }
 
     let pos
     try {
-      pos = await getPosition(undefined, skipAsk ? 30000 : 10000)
+      // Dialog izin iOS mungkin muncul sendiri kalau izin belum 'granted' → kasih waktu buat baca.
+      pos = await getPosition(undefined, skipAsk || perm !== 'granted' ? 30000 : 10000)
     } catch (e) {
       if (!alive) return
       if (e?.denied) { status.value = 'denied'; return }
@@ -105,6 +111,7 @@ async function run(force, { skipAsk = false, quiet = false } = {}) {
       show(usable, 'ready')
       return
     }
+    if (data.value) refreshing.value = true
     try {
       const fresh = await fetchForecast(pos.lat, pos.lon)
       if (!alive) return
@@ -143,6 +150,13 @@ defineExpose({ refresh })
 .hw-1 { font-size: 15px; font-weight: 800; letter-spacing: -0.01em; }
 .hw-2 { font-size: 13px; font-weight: 600; margin-top: 2px; }
 .hw-s { font-size: 11.5px; font-weight: 600; color: var(--muted); margin-top: 4px; font-variant-numeric: tabular-nums; }
+.hw-s2 { margin-top: 0; }
 .hw-btn { margin-top: 10px; height: 36px; padding: 0 18px; border: 0; border-radius: 99px; background: var(--ink); color: var(--on-ink); font: 700 13px var(--ion-font-family); cursor: pointer; }
+@media (min-width: 1100px) {
+  .hw { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 24px; align-items: center; }
+  .hw > :not(.hw-s) { grid-column: 1; }
+  .hw > .hw-s { grid-column: 2; grid-row: 1 / span 2; margin-top: 0; text-align: right; }
+  .hw > .hw-s:only-child, .hw > .hw-s2, .hw > [data-test='hw-error'] { grid-column: 1; grid-row: auto; text-align: left; }
+}
 @media (hover: hover) { .hw-tap:hover { background: rgba(127, 127, 120, .05); } .hw-btn:hover { opacity: .85; } }
 </style>

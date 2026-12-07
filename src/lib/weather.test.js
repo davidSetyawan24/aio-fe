@@ -36,6 +36,9 @@ describe('lib/weather', () => {
     expect(outlook([{ from: 14, to: 16 }], 14, true)).toBe('Reda ±jam 16')
     expect(outlook([{ from: 14, to: 16 }, { from: 20, to: 22 }], 14, true)).toBe('Reda ±jam 16 · hujan lagi jam 20–22')
     expect(outlook([{ from: 20, to: 24 }], 20, true)).toBe('Hujan sampe malem')
+    expect(outlook([{ from: 21, to: 24 }], 9, false)).toBe('Bakal hujan jam 21 sampe malem')
+    expect(outlook([{ from: 15, to: 17 }, { from: 21, to: 24 }], 9, false)).toBe('Bakal hujan jam 15–17 & 21 sampe malem')
+    expect(outlook([{ from: 14, to: 16 }, { from: 21, to: 24 }], 14, true)).toBe('Reda ±jam 16 · hujan lagi jam 21 sampe malem')
   })
 
   it('parseForecast', () => {
@@ -71,6 +74,7 @@ describe('lib/weather', () => {
     expect(cacheState(c(120 * min), now, '2026-12-07', -6.21, 106.85)).toBe('stale')
     expect(cacheState(c(240 * min), now, '2026-12-07', -6.21, 106.85)).toBe('none')
     expect(cacheState(c(5 * min, { date: '2026-12-06' }), now, '2026-12-07', -6.21, 106.85)).toBe('none')
+    expect(cacheState(c(-5 * min), now, '2026-12-07', -6.21, 106.85)).toBe('none')
     expect(cacheState(null, now, '2026-12-07', -6.21, 106.85)).toBe('none')
   })
 })

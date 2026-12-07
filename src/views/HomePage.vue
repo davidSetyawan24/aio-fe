@@ -95,6 +95,7 @@ onMounted(() => {
   document.addEventListener('visibilitychange', onVisible)
   stopPolling = startBellPolling(() => {
     now.value = wibNow()
+    if (store.data && now.value.date !== store.data.today) weatherRef.value?.refresh(false)
     store.ensureToday(now.value.date)?.catch(() => {})
   })
 })

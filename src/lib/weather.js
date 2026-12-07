@@ -62,15 +62,17 @@ export function rainRanges(hours, nowHour, rainingNow) {
   return ranges
 }
 
+const span = (r) => (r.to >= 24 ? `${r.from} sampe malem` : `${r.from}–${r.to}`)
+
 export function outlook(ranges, nowHour, rainingNow) {
   if (rainingNow) {
     const first = ranges[0]
     if (!first || first.to >= 24) return 'Hujan sampe malem'
     const next = ranges[1]
-    return next ? `Reda ±jam ${first.to} · hujan lagi jam ${next.from}–${next.to}` : `Reda ±jam ${first.to}`
+    return next ? `Reda ±jam ${first.to} · hujan lagi jam ${span(next)}` : `Reda ±jam ${first.to}`
   }
   if (ranges.length === 0) return 'Nggak bakal hujan hari ini'
-  return `Bakal hujan jam ${ranges.slice(0, 2).map((r) => `${r.from}–${r.to}`).join(' & ')}`
+  return `Bakal hujan jam ${ranges.slice(0, 2).map(span).join(' & ')}`
 }
 
 export const roundCoord = (n) => Math.round(n * 100) / 100
@@ -85,6 +87,7 @@ export function syncLabel(fetchedAt) {
 export function cacheState(cache, nowMs, todayWib, lat, lon) {
   if (!cache || cache.date !== todayWib || !isNum(cache.fetchedAt)) return 'none'
   const age = nowMs - cache.fetchedAt
+  if (age < 0) return 'none' // jam HP mundur: ambil ulang
   if (age > STALE_MS) return 'none'
   const sameSpot = lat == null || lon == null || (cache.lat === roundCoord(lat) && cache.lon === roundCoord(lon))
   return age <= FRESH_MS && sameSpot ? 'fresh' : 'stale'

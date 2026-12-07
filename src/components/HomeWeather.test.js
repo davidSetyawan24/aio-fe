@@ -119,8 +119,8 @@ describe('HomeWeather', () => {
   })
 
   it('cache kemarin (lewat tengah malem WIB) nggak dipake', async () => {
-    vi.setSystemTime(new Date('2026-12-06T17:10:00Z')) // 08/12 00.10 WIB
-    setup(cacheObj({ date: '2026-12-07', fetchedAt: Date.now() - 30 * 60_000 }))
+    vi.setSystemTime(new Date('2026-12-07T17:10:00Z')) // 08/12 00.10 WIB
+    setup(cacheObj({ date: '2026-12-07', fetchedAt: Date.now() - 12 * 60_000 }))
     await mountIt()
     expect(fetchMock).toHaveBeenCalled()
   })
@@ -212,5 +212,75 @@ describe('HomeWeather', () => {
     await w.trigger('keydown', { key: ' ' })
     await flushPromises()
     expect(fetchMock).toHaveBeenCalledTimes(1)
+  })
+
+  it('prompt + everOk: GPS jalan otomatis dengan timeout 30 dtk', async () => {
+    perm = 'prompt'
+    setup(cacheObj({ fetchedAt: NOW.getTime() - 60 * 60_000 }))
+    geoImpl = (ok) => setTimeout(() => geoOk(ok), 20000)
+    const w = await mountIt()
+    await vi.advanceTimersByTimeAsync(20000)
+    await flushPromises()
+    expect(fetchMock).toHaveBeenCalled()
+    expect(w.get('[data-test="hw-line1"]').text()).toContain('26°')
+  })
+
+  it('unknown tanpa everOk: kartu ask, GPS nggak dipanggil', async () => {
+    perm = 'unknown'
+    setup()
+    const spy = vi.fn(geoOk)
+    geoImpl = spy
+    const w = await mountIt()
+    expect(w.text()).toContain('Izinin lokasi dulu ya')
+    expect(spy).not.toHaveBeenCalled()
+  })
+
+  it('GPS error code 1: teks Pengaturan', async () => {
+    setup()
+    geoImpl = (_, no) => no({ code: 1 })
+    const w = await mountIt()
+    expect(w.text()).toContain('Nyalain izin lokasi di Pengaturan')
+  })
+
+  it('cache fresh langsung tampil walau GPS nggak jawab, tanpa "belum bisa muat ulang"', async () => {
+    setup(cacheObj())
+    geoImpl = () => {}
+    const w = await mountIt()
+    expect(w.get('[data-test="hw-line1"]').text()).toContain('Cerah · 30°')
+    expect(w.get('[data-test="hw-small"]').text()).toBe('Diperbarui 14.00')
+    await vi.advanceTimersByTimeAsync(10000)
+    await flushPromises()
+    expect(w.get('[data-test="hw-small"]').text()).toBe('Diperbarui 14.00')
+    expect(fetchMock).not.toHaveBeenCalled()
+  })
+
+  it('teks kecil nggak kedip "Lagi ngecek" kalau cache fresh dan bukan force', async () => {
+    setup(cacheObj())
+    let release
+    geoImpl = (ok) => { release = () => geoOk(ok) }
+    const w = await mountIt()
+    expect(w.get('[data-test="hw-small"]').text()).not.toContain('Lagi ngecek')
+    release()
+    await flushPromises()
+  })
+
+  it('error tanpa cache: teks kecil, bukan judul tebel', async () => {
+    setup()
+    fetchMock.mockRejectedValue(new Error('x'))
+    const w = await mountIt()
+    expect(w.find('.hw-1').exists()).toBe(false)
+    expect(w.get('[data-test="hw-error"]').text()).toBe('Cuaca lagi nggak bisa dimuat')
+  })
+
+  it('nowHour dihitung ulang tiap refresh (cache fresh juga)', async () => {
+    const c = cacheObj({ data: { temp: 27, code: 0, isDay: true, date: '2026-12-07', hours: [{ hour: 15, prob: 90, code: 61 }, { hour: 19, prob: 90, code: 61 }] } })
+    setup(c)
+    const w = await mountIt()
+    expect(w.get('[data-test="hw-line2"]').text()).toBe('Bakal hujan jam 15–16 & 19–20')
+    vi.setSystemTime(new Date(NOW.getTime() + 3 * 3_600_000)) // 17.05 WIB
+    store['aio-cuaca'] = JSON.stringify({ ...c, fetchedAt: Date.now() - 60_000 })
+    await w.vm.refresh(false)
+    await flushPromises()
+    expect(w.get('[data-test="hw-line2"]').text()).toBe('Bakal hujan jam 19–20')
   })
 })
