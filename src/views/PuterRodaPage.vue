@@ -189,7 +189,13 @@ function spin() {
     spinning.value = false
     winnerId.value = picked.id
     celebrate.value++
-    nextTick(() => resultEl.value?.scrollIntoView({ behavior: reduced.value ? 'auto' : 'smooth', block: 'nearest' }))
+    nextTick(() => {
+      const el = resultEl.value
+      if (!el) return
+      const bar = document.querySelector('ion-tab-bar')?.getBoundingClientRect()
+      const limit = bar && bar.height > 0 ? bar.top - 12 : window.innerHeight - 16
+      if (el.getBoundingClientRect().bottom > limit) el.scrollIntoView({ behavior: reduced.value ? 'auto' : 'smooth', block: 'end' })
+    })
   })
 }
 

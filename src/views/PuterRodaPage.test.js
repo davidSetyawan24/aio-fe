@@ -266,6 +266,8 @@ describe('PuterRodaPage', () => {
 
   it('gerak dikurangi → 1 putaran & durasi pendek', async () => {
     const orig = window.matchMedia
+    const origRect = Element.prototype.getBoundingClientRect
+    Element.prototype.getBoundingClientRect = () => ({ top: 0, left: 0, right: 0, width: 0, height: 0, x: 0, y: 0, bottom: 5000 })
     window.matchMedia = (q) => ({ matches: q.includes('prefers-reduced-motion'), addEventListener() {}, removeEventListener() {} })
     const w = mk()
     await three(w)
@@ -274,8 +276,9 @@ describe('PuterRodaPage', () => {
     const arg = runSpin.mock.calls[0][0]
     expect(arg.duration).toBe(SPIN_MS_REDUCED)
     expect(arg.to - arg.from).toBeLessThan(720)
-    expect(Element.prototype.scrollIntoView).toHaveBeenCalledWith({ behavior: 'auto', block: 'nearest' })
+    expect(Element.prototype.scrollIntoView).toHaveBeenCalledWith({ behavior: 'auto', block: 'end' })
     w.unmount()
+    Element.prototype.getBoundingClientRect = origRect
     window.matchMedia = orig
   })
 
@@ -289,5 +292,22 @@ describe('PuterRodaPage', () => {
     expect(segmentAt(wheel.props('rotation'), 3)).toBe(2)
     expect(w.get('[data-test="winner"]').text()).toBe('C')
     w.unmount()
+  })
+
+  it('kartu hasil di-scroll (block end) cuma kalau bawahnya lewat batas', async () => {
+    const rect = (bottom) => ({ top: 0, left: 0, right: 0, width: 0, height: 0, x: 0, y: 0, bottom })
+    const orig = Element.prototype.getBoundingClientRect
+    for (const [bottom, called] of [[2000, true], [100, false]]) {
+      Element.prototype.scrollIntoView = vi.fn()
+      Element.prototype.getBoundingClientRect = function () { return this.matches?.('[data-test="result"]') ? rect(bottom) : rect(0) }
+      const w = mk()
+      await three(w)
+      await w.get('[data-test="spin"]').trigger('click')
+      await flush()
+      if (called) expect(Element.prototype.scrollIntoView).toHaveBeenCalledWith(expect.objectContaining({ block: 'end' }))
+      else expect(Element.prototype.scrollIntoView).not.toHaveBeenCalled()
+      w.unmount()
+    }
+    Element.prototype.getBoundingClientRect = orig
   })
 })
