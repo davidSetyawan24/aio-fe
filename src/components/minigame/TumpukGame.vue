@@ -239,6 +239,11 @@ function onKey(e) {
   else tap()
 }
 
+// jeda cuma kalau game masih jalan (bukan pas jeda sebelum kartu hasil / kartu hasil)
+function onBackground() {
+  if (!dead && !result.value) paused.value = true
+}
+
 function onPointerDown(e) {
   e.preventDefault()
   tap()
@@ -281,7 +286,7 @@ onBeforeUnmount(() => {
     @exit="$emit('exit')"
     @again="restart"
     @resume="paused = false"
-    @background="paused = true"
+    @background="onBackground"
   >
     <canvas ref="canvas" class="mg-tp-cv" data-test="tp-canvas" aria-label="Papan Tumpuk" @pointerdown="onPointerDown"></canvas>
     <div v-if="!started" class="mg-tp-hint" data-test="tp-hint">Tap di mana aja buat jatuhin balok</div>

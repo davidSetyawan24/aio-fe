@@ -136,6 +136,29 @@ describe('TumpukGame', () => {
     expect(tp(w, 'mg-result').exists()).toBe(false)
   })
 
+  it('background right after the collapse does not pause: no pause layer, card still shows', async () => {
+    const w = mountGame()
+    let guard = 0
+    let crashed = false
+    while (guard++ < 80) {
+      for (let k = 0; k < 4; k++) frame(50)
+      const before = tp(w, 'mg-stat-0').text()
+      key('Space')
+      await w.vm.$nextTick()
+      if (tp(w, 'mg-stat-0').text() === before) { crashed = true; break }
+    }
+    expect(crashed).toBe(true)
+    Object.defineProperty(document, 'hidden', { configurable: true, get: () => true })
+    document.dispatchEvent(new Event('visibilitychange'))
+    await w.vm.$nextTick()
+    expect(tp(w, 'mg-pause').exists()).toBe(false)
+    vi.advanceTimersByTime(950)
+    await w.vm.$nextTick()
+    expect(tp(w, 'mg-result').exists()).toBe(true)
+    expect(tp(w, 'mg-pause').exists()).toBe(false)
+    Object.defineProperty(document, 'hidden', { configurable: true, get: () => false })
+  })
+
   it('unmount before 900 ms leaves no result; the record is already saved once', async () => {
     const w = mountGame()
     let guard = 0
