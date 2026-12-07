@@ -10,6 +10,7 @@ export const categories = [
   { key: 'produktivitas', label: 'Produktivitas' },
   { key: 'kesehatan', label: 'Kesehatan' },
   { key: 'pribadi', label: 'Pribadi' },
+  { key: 'hiburan', label: 'Hiburan' },
 ]
 
 export const modules = [
@@ -42,6 +43,8 @@ export const modules = [
   // 18/11: liat 2 kamera rumah live — cuma dari Chrome di Mac, lewat app mini "AIO CCTV" di Mac itu (server AIO nggak ikut).
   { key: 'cctv', label: 'CCTV', emoji: '📹', tint: '#DCEBFF', category: 'pribadi', status: 'ready' },
   { key: 'kalender-dia', label: 'Kalender Dia', emoji: '🌙', tint: '#E9E4FF', category: 'pribadi', status: 'soon' },
+  // 07/12: 5 game singkat (Tumpuk, Tangkep, Cocokin, Pecahin, Gabung) — cuma di FE, rekor disimpen di device.
+  { key: 'mini-game', label: 'Mini game', emoji: '🎮', tint: '#E9E4FF', category: 'hiburan', status: 'ready' },
 ]
 
 /** Modul di tab bar → /tabs/<key>. Lainnya di bawah /tabs/menu, biar tab "Semua menu" tetap nyala & back ke sana. */

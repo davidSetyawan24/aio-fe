@@ -59,6 +59,8 @@ const routes = [
       ComingSoon, MenuPage, ProfilePage, ChangePasswordPage, DevicePage, NotificationsPage, NotificationSettingsPage, WalletPage, WalletFormPage,
       CategoryPage, CategoryFormPage, DuitPage, ExpenseFormPage, BudgetPage, SplitBillPage, SplitBillDetailPage, SplitBillFormPage, AgendaPage, AgendaFormPage, BayarRutinPage, BayarRutinFormPage, UangPage, InvoicePage, InvoiceDetailPage, InvoiceSettingsPage, InvoiceFormPage, HomePage, PersonalPage, PersonalSubPage, CctvPage, BadanPage, BadanSubPage,
       GymPage, GymLivePage, GymSummaryPage, GymHistoryPage, GymSessionPage, GymChartPage, GymProgramPage, AiChatPage, KalkulatorMarginPage, PuterRodaPage, PapanSkorPage,
+      // lazy: isi game nggak ikut bundle utama
+      MiniGamePage: () => import('@/views/MiniGamePage.vue'),
     }),
   },
   { path: '/:pathMatch(.*)*', redirect: '/tabs/home' },
