@@ -63,7 +63,7 @@ onIonViewWillLeave(() => { openKey.value = null })
 .mg-page { padding-bottom: 16px; }
 .mg-page:not(.wide) { max-width: 620px; }
 .mg-games { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr)); gap: 12px; }
-.mg-card { display: flex; align-items: center; gap: 14px; width: 100%; text-align: left; border: 0; cursor: pointer; font: inherit; color: var(--text); background: var(--card); border-radius: 25px; box-shadow: var(--inner-hi), var(--lift); padding: 14px 16px 14px 14px; transition: transform .2s var(--spring); }
+.mg-card { height: 100%; display: flex; align-items: center; gap: 14px; width: 100%; text-align: left; border: 0; cursor: pointer; font: inherit; color: var(--text); background: var(--card); border-radius: 25px; box-shadow: var(--inner-hi), var(--lift); padding: 14px 16px 14px 14px; transition: transform .2s var(--spring); }
 .mg-card:active { transform: scale(.98); }
 .mg-card.soon { opacity: .55; cursor: default; }
 .mg-card.soon:active { transform: none; }
