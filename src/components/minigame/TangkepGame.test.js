@@ -1,4 +1,4 @@
-import { mount } from '@vue/test-utils'
+import { DOMWrapper, mount } from '@vue/test-utils'
 import { createPinia, setActivePinia } from 'pinia'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import TangkepGame from './TangkepGame.vue'
@@ -14,7 +14,9 @@ let clock = 1000
 let rects
 
 const mountGame = () => {
-  const w = mount(TangkepGame, { attachTo: document.body, global: { stubs: { teleport: true } } })
+  // Teleport asli ke <ion-app> (stub-nya bikin ulang isi slot tiap Stage render ulang)
+  if (!document.querySelector('ion-app')) document.body.appendChild(document.createElement('ion-app'))
+  const w = mount(TangkepGame, { attachTo: document.body })
   wrappers.push(w)
   return w
 }
@@ -30,12 +32,13 @@ const advance = async (w, sec) => {
   for (let k = 0; k < Math.round(sec * 10); k++) frame(100)
   await w.vm.$nextTick()
 }
-const tp = (w, id) => w.find(`[data-test="${id}"]`)
+const tp = (w, id) => new DOMWrapper(document.body).find(`[data-test="${id}"]`)
 const tap = async (w, x, y) => {
   tp(w, 'tk-canvas').element.dispatchEvent(new MouseEvent('pointerdown', { clientX: x, clientY: y, bubbles: true, cancelable: true }))
   await w.vm.$nextTick()
 }
 const CENTER = [150, 261] // Math.random = 0.5 di arena 300x500, R = 28
+const scale = (w) => parseFloat(tp(w, 'tk-bar-fill').element.style.transform.replace('scaleX(', ''))
 const stored = () => JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null')
 const setHidden = (v) => {
   Object.defineProperty(document, 'hidden', { configurable: true, get: () => v })
@@ -63,6 +66,7 @@ afterEach(() => {
   setHidden(false)
   wrappers.forEach((w) => w.unmount())
   wrappers = []
+  document.querySelector('ion-app')?.remove()
   vi.useRealTimers()
   vi.unstubAllGlobals()
   vi.restoreAllMocks()
@@ -185,6 +189,15 @@ describe('TangkepGame', () => {
     expect(tp(w, 'tk-bar-fill').attributes('style')).toContain('scaleX(1)')
     await tap(w, ...CENTER)
     expect(tp(w, 'tk-hint').exists()).toBe(false)
+  })
+
+  it('bar shrinks smoothly every frame (not in coarse steps)', async () => {
+    const w = mountGame()
+    await tap(w, ...CENTER)
+    frame(100)
+    expect(scale(w)).toBeCloseTo(59.9 / 60, 5)
+    frame(100)
+    expect(scale(w)).toBeCloseTo(59.8 / 60, 5)
   })
 
   it('bar turns red under 10 seconds left', async () => {

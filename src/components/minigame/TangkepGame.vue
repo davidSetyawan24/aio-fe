@@ -13,7 +13,7 @@ const game = GAMES.find((g) => g.key === 'tangkep')
 const theme = useThemeStore()
 
 const canvas = ref(null)
-const barScale = ref(1)
+const fill = ref(null)
 const score = ref(0)
 const combo = ref(0)
 const best = ref(loadData().best.tangkep || 0)
@@ -59,9 +59,7 @@ function buzz(ms) {
 
 function updateBar() {
   const left = Math.max(0, DURATION - t)
-  // dibulatin per 0,5% biar nggak render ulang tiap frame
-  const scale = Math.ceil((left / DURATION) * 200) / 200
-  if (barScale.value !== scale) barScale.value = scale
+  if (fill.value) fill.value.style.transform = `scaleX(${left / DURATION})`
   const isLow = started.value && left < 10
   if (low.value !== isLow) low.value = isLow
 }
@@ -303,7 +301,7 @@ onBeforeUnmount(() => {
     @background="onBackground"
   >
     <canvas ref="canvas" class="mg-tk-cv" data-test="tk-canvas" aria-label="Papan Tangkep" @pointerdown="onPointerDown"></canvas>
-    <div class="mg-tk-bar" :class="{ 'mg-low': low }" data-test="tk-bar"><i :style="{ transform: `scaleX(${barScale})` }" data-test="tk-bar-fill"></i></div>
+    <div class="mg-tk-bar" :class="{ 'mg-low': low }" data-test="tk-bar"><i ref="fill" data-test="tk-bar-fill"></i></div>
     <div v-if="!started" class="mg-tk-hint" data-test="tk-hint">Tap buat mulai · 60 detik</div>
   </MiniGameStage>
 </template>
