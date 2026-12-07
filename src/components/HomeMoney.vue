@@ -115,6 +115,7 @@ const go = (path) => ionRouter.push(path)
   .h-label:first-child { margin-top: 12px; }
   .h-v { font-size: 52px; }
   .h-quick { grid-template-columns: repeat(2, 1fr); gap: 10px; }
+  .h-qb:last-child:nth-child(odd) { grid-column: span 2; }
   .h-qb { flex-direction: row; justify-content: flex-start; padding: 10px 12px; gap: 12px; font-size: 14px; }
 }
 </style>

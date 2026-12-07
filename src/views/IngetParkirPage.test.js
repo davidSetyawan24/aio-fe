@@ -1,6 +1,8 @@
 import { flushPromises, mount } from '@vue/test-utils'
+import { createPinia, setActivePinia } from 'pinia'
 import { ApiError } from '@/lib/api.js'
 import { setParkingApi } from '@/lib/parking.js'
+import { useHomeStore } from '@/stores/home.js'
 import IngetParkirPage from './IngetParkirPage.vue'
 
 const ionRouter = vi.hoisted(() => ({ canGoBack: vi.fn(() => true), back: vi.fn(), navigate: vi.fn(), push: vi.fn() }))
@@ -12,7 +14,10 @@ let wrapper
 async function mountIt({ get = null, put } = {}) {
   api = { get: vi.fn(() => Promise.resolve(get)), put: vi.fn(put ?? ((url, body) => Promise.resolve({ note: body.note, parkedAt: '2026-12-07T07:00:00Z' }))), del: vi.fn(() => Promise.resolve(null)) }
   setParkingApi(api)
-  wrapper = mount(IngetParkirPage)
+  const pinia = createPinia()
+  setActivePinia(pinia)
+  useHomeStore().refresh = vi.fn()
+  wrapper = mount(IngetParkirPage, { global: { plugins: [pinia] } })
   await flushPromises()
   return wrapper
 }
@@ -71,7 +76,7 @@ describe('IngetParkirPage', () => {
   })
 
   it('422 dari server: pesan di bawah kolom, halaman tetep', async () => {
-    const w = await mountIt({ put: () => Promise.reject(new ApiError('Datanya belum bener.', 422, { note: 'Maksimal 100 karakter.' })) })
+    const w = await mountIt({ put: () => Promise.reject(new ApiError('Datanya belum bener.', 422, { note: ['Maksimal 100 karakter.'] })) })
     await input(w).setValue('P3')
     await w.get('form').trigger('submit')
     await flushPromises()
@@ -99,5 +104,6 @@ describe('IngetParkirPage', () => {
     await flushPromises()
     expect(api.put).toHaveBeenCalledWith('/parking', { note: 'P3 B12', parkedAt: '2026-12-06T13:10:00Z' })
     expect(w.find('[data-test="current"]').exists()).toBe(true)
+    expect(useHomeStore().refresh).toHaveBeenCalled()
   })
 })

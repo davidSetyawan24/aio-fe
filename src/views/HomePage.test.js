@@ -71,6 +71,14 @@ describe('HomePage', () => {
     expect(w.findAll('.h-qb')).toHaveLength(5)
   })
 
+  it('kartu parkir: tampil kalau ada parking, hilang kalau null', async () => {
+    const parking = { note: 'P3 B12', parkedAt: '2026-11-16T01:00:00Z' }
+    const w = await mountPage(async () => ({ ...data(), parking }))
+    expect(w.find('[data-test="home-parking"]').text()).toContain('P3 B12')
+    const w2 = await mountPage(async () => ({ ...data(), parking: null }))
+    expect(w2.find('[data-test="home-parking"]').exists()).toBe(false)
+  })
+
   it('kartu Badan: tampil kalau ada body, hilang kalau null', async () => {
     const body = { lastOn: '2026-11-16', lastAt: '06:42', from: '2026-11-10', to: '2026-11-16', arah: null, fat: 21, muscle: 33, weight: 74, deltas: { fat: null, muscle: null, weight: null }, tones: { fat: 'neutral', muscle: 'neutral', weight: 'neutral' }, weightGoal: null, spark: [] }
     const w = await mountPage(async () => ({ ...data(), body }))
