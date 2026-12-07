@@ -83,6 +83,7 @@ onBeforeUnmount(() => {
   position: fixed; inset: 0; z-index: 20000; display: flex; flex-direction: column; background: var(--app-bg);
   padding: calc(env(safe-area-inset-top) + 8px) max(14px, env(safe-area-inset-right)) calc(env(safe-area-inset-bottom) + 12px) max(14px, env(safe-area-inset-left));
   font-family: inherit; color: var(--text); -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
   animation: mg-in .35s var(--spring) both;
 }
 @keyframes mg-in { from { opacity: 0; } }
