@@ -1,6 +1,6 @@
 import { mount } from '@vue/test-utils'
 import { nextTick } from 'vue'
-import { afterEach, describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import MiniGameStage from './MiniGameStage.vue'
 
 const game = { key: 'tumpuk', name: 'Tumpuk', emoji: '🧱', tint: '#C8F04A', desc: 'x', chips: [] }
@@ -136,10 +136,36 @@ describe('MiniGameStage', () => {
     expect(r.attributes('aria-labelledby')).toBe(h2.attributes('id'))
   })
 
-  it('moves focus to Main lagi when result appears', async () => {
+  it('locks result buttons for 400 ms, then focuses Main lagi', async () => {
+    vi.useFakeTimers()
     const w = stage({ result: null })
     await w.setProps({ result })
     await nextTick()
+    expect(document.activeElement).not.toBe(t(w, 'mg-again').element)
+    await t(w, 'mg-again').trigger('click')
+    await t(w, 'mg-menu').trigger('click')
+    expect(w.emitted('again')).toBeUndefined()
+    expect(w.emitted('exit')).toBeUndefined()
+    vi.advanceTimersByTime(400)
+    await nextTick()
     expect(document.activeElement).toBe(t(w, 'mg-again').element)
+    await t(w, 'mg-again').trigger('click')
+    expect(w.emitted('again')).toHaveLength(1)
+    vi.useRealTimers()
+  })
+
+  it('header exit stays usable while result buttons are locked', async () => {
+    const w = stage({ result })
+    await t(w, 'mg-exit').trigger('click')
+    expect(w.emitted('exit')).toHaveLength(1)
+  })
+
+  it('unmount within the lock window leaves no error', async () => {
+    vi.useFakeTimers()
+    const w = stage({ result })
+    w.unmount()
+    wrappers = wrappers.filter((x) => x !== w)
+    expect(() => vi.advanceTimersByTime(1000)).not.toThrow()
+    vi.useRealTimers()
   })
 })

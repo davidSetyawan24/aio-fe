@@ -14,13 +14,28 @@ const againBtn = ref(null)
 const uid = Math.random().toString(36).slice(2, 8)
 const titleId = `mg-over-title-${uid}`
 
-// kartu hasil: fokus langsung ke "Main lagi" biar bisa dipake keyboard
-watch(() => props.result, async (r) => {
+// kartu hasil: 400 ms pertama tombolnya dikunci (biar tap/Spasi yang lagi spam nggak kena "Main lagi"), abis itu fokus ke "Main lagi"
+const locked = ref(false)
+let lockTimer = 0
+watch(() => props.result, (r) => {
+  clearTimeout(lockTimer)
+  lockTimer = 0
+  locked.value = false
   if (!r) return
-  await nextTick()
-  againBtn.value?.focus({ preventScroll: true })
+  locked.value = true
+  lockTimer = setTimeout(async () => {
+    lockTimer = 0
+    locked.value = false
+    await nextTick()
+    againBtn.value?.focus({ preventScroll: true })
+  }, 400)
 })
-defineExpose({ arena })
+function onAgain() {
+  if (!locked.value) emit('again')
+}
+function onMenu() {
+  if (!locked.value) emit('exit')
+}
 
 function onKey(e) {
   if (e.key === 'Escape') emit('exit')
@@ -43,6 +58,7 @@ onMounted(() => {
   document.addEventListener('visibilitychange', onVisibility)
 })
 onBeforeUnmount(() => {
+  clearTimeout(lockTimer)
   window.removeEventListener('keydown', onKey)
   document.removeEventListener('visibilitychange', onVisibility)
 })
@@ -77,9 +93,9 @@ onBeforeUnmount(() => {
           <div class="mg-num">{{ result.value }}</div>
           <div class="mg-sub">{{ result.sub }}</div>
           <span v-if="result.isRecord || result.recordText" class="mg-chip" data-test="mg-record">{{ result.isRecord ? 'Rekor baru 🎉' : result.recordText }}</span>
-          <div class="mg-btns">
-            <button ref="againBtn" type="button" class="mg-pill" data-test="mg-again" @click="emit('again')">Main lagi <span class="mg-ic">↻</span></button>
-            <button type="button" class="mg-pill mg-ghost" data-test="mg-menu" @click="emit('exit')">Balik ke Mini game</button>
+          <div class="mg-btns" :class="{ 'mg-locked': locked }">
+            <button ref="againBtn" type="button" class="mg-pill" data-test="mg-again" @click="onAgain">Main lagi <span class="mg-ic">↻</span></button>
+            <button type="button" class="mg-pill mg-ghost" data-test="mg-menu" @click="onMenu">Balik ke Mini game</button>
           </div>
         </div></div>
       </div>
@@ -140,6 +156,7 @@ onBeforeUnmount(() => {
 .mg-chip { display: inline-flex; align-items: center; height: 24px; margin-top: 10px; padding: 0 9px; border-radius: 99px; background: rgba(200, 240, 74, .28); color: var(--text); font-size: 11.5px; font-weight: 700; }
 :root.theme-dark .mg-chip { background: rgba(200, 240, 74, .16); color: var(--lime); }
 .mg-btns { display: grid; gap: 8px; margin-top: 18px; }
+.mg-btns.mg-locked { pointer-events: none; }
 .mg-pill {
   display: flex; align-items: center; justify-content: space-between; height: 52px; padding: 0 6px 0 20px; border: 0; border-radius: 99px;
   background: var(--ink); color: var(--on-ink); font-family: inherit; font-size: 15px; font-weight: 800; cursor: pointer; transition: transform .2s var(--spring);
