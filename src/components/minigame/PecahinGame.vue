@@ -148,7 +148,7 @@ onBeforeUnmount(() => {
 .mg-pc { position: absolute; inset: 0; display: grid; gap: 10px; align-content: center; justify-content: center; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; }
 .mg-pc-bub { border-radius: 50%; position: relative; transition: transform .35s var(--spring), opacity .2s; box-shadow: inset -4px -6px 10px rgba(20, 20, 15, .08), inset 0 0 0 1px rgba(20, 20, 15, .05), 0 6px 12px -8px rgba(20, 20, 15, .35); }
 .mg-pc-bub::after { content: ''; position: absolute; left: 20%; top: 14%; width: 30%; height: 22%; border-radius: 50%; background: rgba(255, 255, 255, .75); filter: blur(1px); }
-:root.theme-dark .mg-pc-bub { opacity: .92; }
+:root.theme-dark .mg-pc-bub:not(.mg-pc-pop) { opacity: .92; }
 .mg-pc-bub.mg-pc-pop { transform: scale(.2); opacity: 0; }
 .mg-pc-bub.mg-pc-pop::before { content: ''; position: absolute; inset: -20%; border-radius: 50%; border: 3px solid var(--lime); animation: mg-pc-ring .35s ease-out forwards; }
 .mg-pc-bub.mg-pc-grow { animation: mg-pc-grow .45s var(--spring) both; }

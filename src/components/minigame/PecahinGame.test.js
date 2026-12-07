@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs'
 import { DOMWrapper, mount } from '@vue/test-utils'
 import { createPinia, setActivePinia } from 'pinia'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -187,5 +188,12 @@ describe('PecahinGame', () => {
     expect(roDisconnect).toHaveBeenCalled()
     expect(rm.mock.calls.map((c) => c[0])).toEqual(expect.arrayContaining(['pointerup', 'pointercancel']))
     expect(vi.getTimerCount()).toBe(0)
+  })
+
+  it('dark-mode opacity rule never applies to popped bubbles (source check; jsdom cannot compute scoped styles)', () => {
+    const src = readFileSync('src/components/minigame/PecahinGame.vue', 'utf8')
+    expect(src).toContain(':root.theme-dark .mg-pc-bub:not(.mg-pc-pop) { opacity: .92; }')
+    expect(src).not.toMatch(/:root\.theme-dark \.mg-pc-bub \{/)
+    expect(src).toMatch(/\.mg-pc-bub\.mg-pc-pop \{[^}]*opacity: 0/)
   })
 })
