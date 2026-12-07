@@ -1,0 +1,126 @@
+import { mount } from '@vue/test-utils'
+import { afterEach, describe, expect, it } from 'vitest'
+import MiniGameStage from './MiniGameStage.vue'
+
+const game = { key: 'tumpuk', name: 'Tumpuk', emoji: '🧱', tint: '#C8F04A', desc: 'x', chips: [] }
+const stats2 = [{ label: 'Skor', value: 12 }, { label: 'Rekor', value: 30 }]
+const result = { emoji: '🏁', title: 'Selesai', value: 42, sub: 'Mantap', recordText: 'Rekor lo 50', isRecord: false }
+
+let wrappers = []
+const stage = (props = {}, slots = {}) => {
+  const w = mount(MiniGameStage, {
+    props: { game, stats: stats2, result: null, paused: false, ...props },
+    slots,
+    attachTo: document.body,
+    global: { stubs: { teleport: true } },
+  })
+  wrappers.push(w)
+  return w
+}
+const t = (w, id) => w.find(`[data-test="${id}"]`)
+const setHidden = (v) => {
+  Object.defineProperty(document, 'hidden', { configurable: true, get: () => v })
+  document.dispatchEvent(new Event('visibilitychange'))
+}
+
+afterEach(() => {
+  wrappers.forEach((w) => w.unmount())
+  wrappers = []
+  setHidden(false)
+})
+
+describe('MiniGameStage', () => {
+  it('renders title and stats', () => {
+    const w = stage({ stats: [{ label: 'Skor', value: 12 }, { label: 'Rekor', value: 30, hot: true }] })
+    expect(t(w, 'mg-title').text()).toBe('🧱 Tumpuk')
+    expect(t(w, 'mg-stat-0').text()).toContain('Skor')
+    expect(t(w, 'mg-stat-0').text()).toContain('12')
+    expect(t(w, 'mg-stat-1').text()).toContain('30')
+    expect(t(w, 'mg-stat-0').classes()).not.toContain('mg-hot')
+    expect(t(w, 'mg-stat-1').classes()).toContain('mg-hot')
+  })
+
+  it('renders one box for one stat', () => {
+    const w = stage({ stats: [{ label: 'Skor', value: 1 }] })
+    expect(t(w, 'mg-stat-0').exists()).toBe(true)
+    expect(t(w, 'mg-stat-1').exists()).toBe(false)
+  })
+
+  it('renders slot inside arena', () => {
+    const w = stage({}, { default: '<i class="isi">x</i>' })
+    expect(t(w, 'mg-arena').find('.isi').exists()).toBe(true)
+    expect(w.vm.arena).toBeTruthy()
+  })
+
+  it('has no result card when result is null', () => {
+    expect(t(stage(), 'mg-result').exists()).toBe(false)
+  })
+
+  it('shows result card with record text', () => {
+    const w = stage({ result })
+    const r = t(w, 'mg-result')
+    expect(r.text()).toContain('Selesai')
+    expect(r.text()).toContain('42')
+    expect(r.text()).toContain('Mantap')
+    expect(t(w, 'mg-record').text()).toBe('Rekor lo 50')
+  })
+
+  it('shows new record line', () => {
+    const w = stage({ result: { ...result, isRecord: true } })
+    expect(t(w, 'mg-record').text()).toBe('Rekor baru 🎉')
+  })
+
+  it('hides record chip when nothing to say', () => {
+    const w = stage({ result: { ...result, recordText: '' } })
+    expect(t(w, 'mg-record').exists()).toBe(false)
+  })
+
+  it('emits again and exit from result buttons', async () => {
+    const w = stage({ result })
+    await t(w, 'mg-again').trigger('click')
+    await t(w, 'mg-menu').trigger('click')
+    expect(w.emitted('again')).toHaveLength(1)
+    expect(w.emitted('exit')).toHaveLength(1)
+  })
+
+  it('shows pause layer and resumes on pointerdown without reaching arena', async () => {
+    const w = stage({ paused: true })
+    const p = t(w, 'mg-pause')
+    expect(p.text()).toContain('Lagi jeda')
+    expect(p.text()).toContain('Tap buat lanjut')
+    let reached = false
+    t(w, 'mg-arena').element.addEventListener('pointerdown', () => { reached = true })
+    await p.trigger('pointerdown')
+    expect(w.emitted('resume')).toHaveLength(1)
+    expect(reached).toBe(false)
+  })
+
+  it('has no pause layer when not paused', () => {
+    expect(t(stage(), 'mg-pause').exists()).toBe(false)
+  })
+
+  it('exits via button and Escape', async () => {
+    const w = stage()
+    await t(w, 'mg-exit').trigger('click')
+    window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }))
+    expect(w.emitted('exit')).toHaveLength(2)
+  })
+
+  it('emits background and foreground on visibility change', () => {
+    const w = stage()
+    setHidden(true)
+    expect(w.emitted('background')).toHaveLength(1)
+    setHidden(false)
+    expect(w.emitted('foreground')).toHaveLength(1)
+  })
+
+  it('stops listening after unmount', () => {
+    const w = stage()
+    w.unmount()
+    wrappers = wrappers.filter((x) => x !== w)
+    window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }))
+    setHidden(true)
+    expect(w.emitted('exit')).toBeUndefined()
+    expect(w.emitted('background')).toBeUndefined()
+  })
+})
