@@ -1,2 +1,6 @@
-// key game → komponen (defineAsyncComponent(() => import('./XxxGame.vue'))). Diisi tiap game jadi; yang belum ada tampil "Segera".
-export const gameComponents = {}
+// key game → komponen. Diisi tiap game jadi; yang belum ada tampil "Segera".
+import { defineAsyncComponent } from 'vue'
+
+export const gameComponents = {
+  tumpuk: defineAsyncComponent(() => import('./TumpukGame.vue')),
+}
