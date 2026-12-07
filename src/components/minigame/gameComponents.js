@@ -6,4 +6,5 @@ export const gameComponents = {
   tangkep: defineAsyncComponent(() => import('./TangkepGame.vue')),
   cocokin: defineAsyncComponent(() => import('./CocokinGame.vue')),
   pecahin: defineAsyncComponent(() => import('./PecahinGame.vue')),
+  gabung: defineAsyncComponent(() => import('./GabungGame.vue')),
 }
