@@ -2,6 +2,7 @@ import { DOMWrapper, mount } from '@vue/test-utils'
 import { createPinia, setActivePinia } from 'pinia'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import CocokinGame from './CocokinGame.vue'
+import MiniGameStage from './MiniGameStage.vue'
 import { STORAGE_KEY } from '@/lib/miniGame.js'
 
 let wrappers = []
@@ -82,13 +83,28 @@ describe('CocokinGame', () => {
     await click(w, pairOf(0))
     expect(tp('mg-stat-0').text()).toContain('1')
     expect(card(0).classes()).not.toContain('done')
+    // masih kebuka & nggak bisa di-tap selama 200 ms
+    expect(card(0).classes()).toContain('open')
+    expect(card(pairOf(0)).classes()).toContain('open')
+    await click(w, 0)
+    await click(w, pairOf(0))
+    expect(tp('mg-stat-0').text()).toContain('1')
+    // kartu ketiga di jendela itu kebuka sebagai kartu pertama baru
+    const third = wrongOf(0)
+    await click(w, third)
+    expect(card(third).classes()).toContain('open')
+    expect(tp('mg-stat-0').text()).toContain('1')
     vi.advanceTimersByTime(200)
     await w.vm.$nextTick()
     expect(card(0).classes()).toContain('done')
     expect(card(pairOf(0)).classes()).toContain('done')
+    expect(card(0).classes()).toContain('open')
     expect(vib).toHaveBeenCalledWith(12)
     await click(w, 0) // kartu done diabaikan
     expect(tp('mg-stat-0').text()).toContain('1')
+    // kartu ketiga tadi masih kebuka sebagai kartu pertama; pasangannya sekarang jadi langkah ke-2
+    await click(w, pairOf(third))
+    expect(tp('mg-stat-0').text()).toContain('2')
   })
 
   it('mismatch shakes at 380 ms, closes at 850 ms; third tap ignored meanwhile', async () => {
@@ -243,16 +259,19 @@ describe('CocokinGame', () => {
     expect(vi.getTimerCount()).toBe(0)
   })
 
-  it('Main lagi during a mismatch wait leaves no stale timer effects', async () => {
+  it('Main lagi during a mismatch wait: nothing from the old round fires', async () => {
     const w = mountGame()
-    await solveAll(w)
-    vi.advanceTimersByTime(1100)
-    await w.vm.$nextTick()
-    await tp('mg-again').trigger('click')
     await click(w, 0)
     await click(w, wrongOf(0))
-    vi.advanceTimersByTime(850)
+    vi.advanceTimersByTime(300) // timer goyang 380 & tutup 850 masih nunggu
+    w.findComponent(MiniGameStage).vm.$emit('again')
     await w.vm.$nextTick()
-    expect(card(0).classes()).not.toContain('open')
+    expect(tp('mg-stat-0').text()).toContain('0')
+    // ronde baru: kartu yang dibuka nggak boleh ketutup / goyang oleh timer ronde lama
+    await click(w, 3)
+    vi.advanceTimersByTime(1000)
+    await w.vm.$nextTick()
+    expect(card(3).classes()).toContain('open')
+    expect(tp('cc-grid').element.querySelectorAll('.nope')).toHaveLength(0)
   })
 })

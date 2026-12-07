@@ -10,7 +10,8 @@ const game = GAMES.find((g) => g.key === 'cocokin')
 
 const deck = ref(newDeck())
 const open = ref([]) // id kartu yang lagi kebuka (belum cocok)
-const done = ref([]) // id kartu yang udah cocok
+const matched = ref([]) // cocok: tetep kebuka & nggak bisa di-tap sejak detik cocok
+const done = ref([]) // tanda visual cocok (nyala 200 ms abis cocok)
 const nope = ref([])
 const moves = ref(0)
 const shown = ref(0) // detik yang ditampilin
@@ -72,6 +73,7 @@ function restart() {
   clearTimers()
   deck.value = newDeck()
   open.value = []
+  matched.value = []
   done.value = []
   nope.value = []
   moves.value = 0
@@ -88,7 +90,7 @@ function restart() {
 
 function flip(card) {
   if (!alive || lock || paused.value || finished.value) return
-  if (open.value.includes(card.id) || done.value.includes(card.id)) return
+  if (open.value.includes(card.id) || matched.value.includes(card.id)) return
   if (!started.value) {
     started.value = true
     startSegment()
@@ -99,6 +101,7 @@ function flip(card) {
   const [a, b] = open.value.map((id) => deck.value[id])
   if (isPair(a, b)) {
     open.value = []
+    matched.value = [...matched.value, a.id, b.id]
     later(() => {
       done.value = [...done.value, a.id, b.id]
       buzz(12)
@@ -154,7 +157,7 @@ onBeforeUnmount(() => {
   clearTimers()
 })
 
-const label = (c) => (open.value.includes(c.id) || done.value.includes(c.id) ? c.e : 'Kartu ketutup')
+const label = (c) => (open.value.includes(c.id) || matched.value.includes(c.id) ? c.e : 'Kartu ketutup')
 </script>
 
 <template>
@@ -175,7 +178,7 @@ const label = (c) => (open.value.includes(c.id) || done.value.includes(c.id) ? c
           :key="c.id"
           type="button"
           class="mg-cc-card"
-          :class="{ open: open.includes(c.id), done: done.includes(c.id), nope: nope.includes(c.id) }"
+          :class="{ open: open.includes(c.id) || matched.includes(c.id), done: done.includes(c.id), nope: nope.includes(c.id) }"
           :aria-label="label(c)"
           :data-test="`cc-card-${c.id}`"
           @click="flip(c)"
