@@ -7,6 +7,8 @@
           <NotifBell />
         </header>
 
+        <HomeWeather ref="weatherRef" />
+
         <HomeGym :active="store.data?.gym?.active ?? null" />
 
         <div v-if="error && !store.data" class="h-error-box">
@@ -38,6 +40,7 @@ import HomeAttention from '@/components/HomeAttention.vue'
 import HomeGym from '@/components/HomeGym.vue'
 import HomeBody from '@/components/HomeBody.vue'
 import HomeMoney from '@/components/HomeMoney.vue'
+import HomeWeather from '@/components/HomeWeather.vue'
 import HomeToday from '@/components/HomeToday.vue'
 import NotifBell from '@/components/NotifBell.vue'
 import { startBellPolling } from '@/lib/bellPolling.js'
@@ -52,6 +55,7 @@ const auth = useAuthStore()
 const pc = useMedia('(min-width: 1100px)')
 const store = useHomeStore()
 const now = ref(wibNow())
+const weatherRef = ref(null)
 const error = ref('')
 const loading = ref(false)
 
@@ -83,6 +87,7 @@ function onVisible() {
 let stopPolling = () => {}
 onIonViewWillEnter(() => {
   now.value = wibNow()
+  weatherRef.value?.refresh(false)
   load()
 })
 onMounted(() => {
