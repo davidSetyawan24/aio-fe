@@ -97,6 +97,21 @@ describe('stopRotation + segmentAt', () => {
   })
 })
 
+const LONE = /[\uD800-\uDBFF](?![\uDC00-\uDFFF])|(?<![\uD800-\uDBFF])[\uDC00-\uDFFF]/
+
+describe('emoji nggak kepotong', () => {
+  it('cleanOption motong per karakter utuh', () => {
+    const r = cleanOption('🍜'.repeat(45))
+    expect(Array.from(r)).toHaveLength(40)
+    expect(LONE.test(r)).toBe(false)
+  })
+  it('labelFit motong di emoji tanpa pecahan', () => {
+    const r = labelFit('🍜'.repeat(40), 6)
+    expect(r.text.endsWith('…')).toBe(true)
+    expect(LONE.test(r.text)).toBe(false)
+  })
+})
+
 describe('labelFit', () => {
   it('muat utuh dengan font ngecil, kepanjangan dipotong …', () => {
     const r = labelFit('Bakso Pak Kumis', 6)

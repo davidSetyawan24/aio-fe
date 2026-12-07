@@ -9,7 +9,7 @@ const cryptoUint32 = () => crypto.getRandomValues(new Uint32Array(1))[0]
 
 /** Rapihin satu pilihan: spasi beruntun jadi satu, maksimal 40 huruf. */
 export function cleanOption(text) {
-  return String(text ?? '').trim().replace(/\s+/g, ' ').slice(0, MAX_LEN)
+  return Array.from(String(text ?? '').trim().replace(/\s+/g, ' ')).slice(0, MAX_LEN).join('')
 }
 
 /** Tempelan daftar → satu teks per baris (yang kosong dibuang sama addOptions). */
@@ -85,10 +85,11 @@ export function segmentAt(rotation, n) {
 /** Ukuran font + teks yang muat di potongan. */
 export function labelFit(text, n) {
   const base = n <= 6 ? 17 : n <= 10 ? 15 : n <= 16 ? 12.5 : n <= 22 ? 10.5 : 9
-  const len = Math.max(1, text.length)
+  const chars = Array.from(text)
+  const len = Math.max(1, chars.length)
   const size = Math.max(base * 0.7, Math.min(base, 122 / (len * 0.56)))
   const max = Math.floor(122 / (size * 0.56) + 0.01)
-  return { size, text: text.length > max ? text.slice(0, max - 1) + '…' : text }
+  return { size, text: chars.length > max ? chars.slice(0, max - 1).join('') + '…' : text }
 }
 
 /** Path SVG satu potongan roda. */
